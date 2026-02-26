@@ -1,3 +1,5 @@
+# CMakeList.txt follows same structure as one provided in GAMR3531
+
 cmake_minimum_required(VERSION 3.10...3.29)
 
 set(RENDERER_NAME "renderer2D")

@@ -1,3 +1,5 @@
+# CMakeList.txt follows same structure as one provided in GAMR3531
+
 cmake_minimum_required(VERSION 3.10...3.29)
 
 project("FYP" VERSION 1.0.0)
@@ -14,5 +16,8 @@ add_subdirectory("renderer2D")
 # Add demo
 add_subdirectory("demo")
 
+# Add demo
+add_subdirectory("finalProject")
+
 # Startup project
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT demo)
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)

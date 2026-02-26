@@ -1,3 +1,5 @@
+# CMakeList.txt follows same structure as one provided in GAMR3531
+
 set(APPLICATION_NAME "demo")
 
 project(${APPLICATION_NAME} VERSION 1.0.0)
