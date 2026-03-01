@@ -8,10 +8,11 @@ set(RENDERER_NAME "renderer2D")
 set (RENDERER_HEADER_FILES
 	"include/renderer2D.hpp"
 	"include/windows/window.hpp"
+	"include/windows/windowImplementation.hpp"
 )
 
 set (RENDERER_SOURCE_FILES
-	"src/windows/window.cpp"
+	"src/windows/windowImplementation.cpp"
 )
 
 # Add library target (renderer) and include directory
