@@ -13,12 +13,14 @@ project(${APPLICATION_NAME} VERSION 1.0.0)
 # Header Files
 set (PROJECT_HEADER_FILES
 	"include/demo.hpp"
+	"include/core/application.hpp"
 )
 
 # Source Files
 set (PROJECT_SOURCE_FILES
-	"src/demo.cpp"
 	"src/main.cpp"
+	"src/demo.cpp"
+	"src/core/application.cpp"
 )
 
 # Add excutable target and include directory

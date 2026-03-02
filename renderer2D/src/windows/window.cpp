@@ -24,7 +24,3 @@ void Window::onUpdate(float timestep) {
 	glfwPollEvents();
 	glfwSwapBuffers(m_window.get());
 }
-
-void Window::processInput() {
-
-}

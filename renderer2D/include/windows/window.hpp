@@ -35,12 +35,10 @@ using GLFWWinDeleter = decltype(
 class Window {
 public:
 	Window() = default;
-	virtual ~Window() {};
 protected:
 	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
 private:
 	void initWindow();
 	void openWindow(WindowProperties& properties);
 	void onUpdate(float timestep);
-	void processInput();
 };
