@@ -18,6 +18,7 @@ set (PROJECT_HEADER_FILES
 # Source Files
 set (PROJECT_SOURCE_FILES
 	"src/demo.cpp"
+	"src/main.cpp"
 )
 
 # Add excutable target and include directory

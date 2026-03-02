@@ -25,18 +25,22 @@ struct WindowProperties {
 	{}
 };
 
-template<typename Native, typename nativeDestructor>
+/** Destroy render window with a lamda function */
+using GLFWWinDeleter = decltype(
+	[](GLFWwindow* window) {
+		glfwDestroyWindow(window);
+	}
+	);
+
 class Window {
 public:
 	Window() = default;
 	virtual ~Window() {};
 protected:
-	bool m_isResizeable = WindowProperties().isResizeable;
-	bool m_isFullscreen = WindowProperties().isFullscreen;
-	std::unique_ptr<Native, nativeDestructor> m_window;
+	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
 private:
-	virtual void initWindow() = 0;
-	virtual void openWindow(WindowProperties& properties) = 0;
-	virtual void onUpdate(float timestep) = 0;
-	virtual void processInput() = 0;
+	void initWindow();
+	void openWindow(WindowProperties& properties);
+	void onUpdate(float timestep);
+	void processInput();
 };
