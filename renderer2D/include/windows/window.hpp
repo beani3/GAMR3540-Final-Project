@@ -37,6 +37,7 @@ public:
 	void initWindow();
 	void openWindow(WindowProperties& properties);
 	void onUpdate();
+	inline bool shouldClose() { return m_shouldClose; }
 private:
 	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
 	//time stuff
@@ -45,4 +46,5 @@ private:
 	float m_lastFrame = 0.0;
 
 	void tick(); // delta time
+	bool m_shouldClose{ false };
 };

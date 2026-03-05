@@ -14,6 +14,7 @@ void Demo::init() {
 
 void Demo::run() {
 	while (m_isRunning) {
+		m_isRunning = !m_window.shouldClose();
 		m_window.onUpdate();
 	}
 }

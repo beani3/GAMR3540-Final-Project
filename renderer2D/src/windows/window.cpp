@@ -18,6 +18,16 @@ void Window::openWindow(WindowProperties& properties) {
 		glfwTerminate();
 	}
 	glfwMakeContextCurrent(m_window.get());
+
+	glfwSetWindowUserPointer(m_window.get(), static_cast<void*>(this));
+
+	glfwSetWindowCloseCallback(m_window.get(),
+		[](GLFWwindow* window)
+		{
+			Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+			win->m_shouldClose = true;
+		}
+	);
 }
 
 void Window::onUpdate() {
