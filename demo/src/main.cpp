@@ -1,17 +1,28 @@
-/** filename main.cpp */
 #pragma once
 #include "demo.hpp"
 
-/** @brief entry point  of Demo
- * @details initialize window and start main 
- * loop. @return 0 on success
+/**
+ * @file main.cpp
+ * @brief Program entry point for the Demo application.
+ *
+ * Creates a `Demo` instance, initializes application subsystems and
+ * enters the application's main loop.
  */
+
+ /**
+  * @brief Application entry point.
+  *
+  * Constructs the `Demo` object, calls `init()` to prepare required
+  * resources (window, renderer, etc.) and then calls `run()` to execute
+  * the main loop until the application exits.
+  *
+  * @return Exit code (0 indicates successful execution).
+  */
 int main() {
 
 	Demo test;
 	test.init();
 	test.run();
-	test.close();
 
 	return 0;
 }

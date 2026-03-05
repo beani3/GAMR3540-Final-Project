@@ -1,8 +1,21 @@
-/** filename window.cpp */
 #pragma once
 #include "windows/window.hpp"
 #include <iostream>
 
+/**
+ * @file window.cpp
+ * @brief Implementation of the Window wrapper around GLFW.
+ *
+ * Implements initialization, creation, per-frame update and timing logic
+ * for the `Window` class declared in `window.hpp`.
+ */
+
+ /**
+  * @brief Initialize the underlying window subsystem (GLFW).
+  *
+  * Configures GLFW and sets the OpenGL context hints used when creating
+  * the window. This must be called before `openWindow()`.
+  */
 void Window::initWindow() {
 	glfwInit();
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -10,6 +23,16 @@ void Window::initWindow() {
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 }
 
+/**
+ * @brief Create and open a GLFW window using the provided properties.
+ *
+ * Allocates the GLFW window and stores it in the managed unique_ptr with
+ * a custom deleter. Sets the OpenGL context current on the created window,
+ * registers the `Window` instance as the GLFW user pointer and installs a
+ * close-callback which sets the internal close flag.
+ *
+ * @param properties WindowProperties describing title, size and mode.
+ */
 void Window::openWindow(WindowProperties& properties) {
 	m_window = std::unique_ptr<GLFWwindow, GLFWWinDeleter>(glfwCreateWindow(properties.size.x, properties.size.y, properties.title, nullptr, nullptr));
 
@@ -30,6 +53,12 @@ void Window::openWindow(WindowProperties& properties) {
 	);
 }
 
+/**
+ * @brief Perform a single frame update for the window.
+ *
+ * Polls pending events, swaps the front and back buffers for the OpenGL
+ * context and updates per-frame timing via `tick()`.
+ */
 void Window::onUpdate() {
 	float timestep = m_deltaTime;
 	glfwPollEvents();
@@ -37,7 +66,12 @@ void Window::onUpdate() {
 	tick();
 }
 
-// calculate delta time
+/**
+ * @brief Update internal timing values for the current frame.
+ *
+ * Reads the global GLFW time and computes `m_deltaTime` as the difference
+ * from the previous frame time. Updates `m_lastFrame` for the next tick.
+ */
 void Window::tick() {
 	m_currentFrame = glfwGetTime();
 	m_deltaTime = m_currentFrame - m_lastFrame;
