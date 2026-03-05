@@ -3,23 +3,22 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <memory>
+#include <glm/glm.hpp>
 
 /**
  * @brief Window properties struct and default values for window creation
  */
 struct WindowProperties {
 	const char* title{ "" };
-	uint32_t width{ 800 };
-	uint32_t height{ 600 };
+	glm::ivec2 size{ 800, 600 };
 	bool isResizeable{ true };
 	bool isFullscreen{ false };
 
 	WindowProperties() = default;
 
-	WindowProperties(const char* newTitle, uint32_t w, uint32_t h, bool resizeable, bool fullscreen) :
+	WindowProperties(const char* newTitle, glm::ivec2 s, bool resizeable, bool fullscreen) :
 		title(newTitle),
-		width(w),
-		height(h),
+		size(s),
 		isResizeable(resizeable),
 		isFullscreen(fullscreen)
 	{}
@@ -35,10 +34,15 @@ using GLFWWinDeleter = decltype(
 class Window {
 public:
 	Window() = default;
-protected:
-	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
-private:
 	void initWindow();
 	void openWindow(WindowProperties& properties);
-	void onUpdate(float timestep);
+	void onUpdate();
+private:
+	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
+	//time stuff
+	float m_currentFrame = 0.0;
+	float m_deltaTime = 0.0;
+	float m_lastFrame = 0.0;
+
+	void tick(); // delta time
 };
