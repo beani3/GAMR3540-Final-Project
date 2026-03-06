@@ -16,7 +16,7 @@ add_subdirectory("renderer2D")
 # Add demo
 add_subdirectory("demo")
 
-# Add demo
+# Add finalProject
 add_subdirectory("finalProject")
 
 # Startup project
