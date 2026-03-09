@@ -17,10 +17,22 @@
   * the window. This must be called before `openWindow()`.
   */
 void Window::initWindow() {
+
+	if (!glfwInit()) {
+		throw std::runtime_error("Failed to initialise GLFW");
+	}
+
 	glfwInit();
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+		std::cout << "Failed to initialize GLAD" << std::endl;
+
+	glfwSwapInterval(0);
+
+	std::cout << "Version" << glGetString(GL_VERSION) << std::endl;
 }
 
 /**
@@ -37,7 +49,7 @@ void Window::openWindow(WindowProperties& properties) {
 	m_window = std::unique_ptr<GLFWwindow, GLFWWinDeleter>(glfwCreateWindow(properties.size.x, properties.size.y, properties.title, nullptr, nullptr));
 
 	if (m_window == nullptr) {
-		std::cout << "Failed to create GLFW window" << std::endl;
+		throw std::runtime_error("Failed to create window");
 		glfwTerminate();
 	}
 	glfwMakeContextCurrent(m_window.get());
