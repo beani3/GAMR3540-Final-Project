@@ -1,9 +1,9 @@
 # 2D Renderer Final Year Project - DRAFT
 ## James Tebbutt (P2802744)
 ### Project Intentions
-My Intentions for the project is to create a functional 2D renderer with Programmable vertex pulling and make a demo in the engine to show it off. The scope of the game depends on the time it takes to write the renderer and all of its components.<br>
+My aim for this project was to create a functional 2D renderer, with Programmable Vertex Pulling, and make a demo in the engine to demonstrtate its functionality. The scope and complexity of the game depends on the time it takes to write the renderer and all of its components<br>
 ### CMake Structure
-The root CMakeLists.txt looks this:
+The root CMakeLists.txt is detailed below:
 ```cmake
 # CMakeList.txt follows same structure as one provided in GAMR3531
 
@@ -29,7 +29,7 @@ add_subdirectory("finalProject")
 # Startup project
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
 ```
-This creates the .sln and adds the subdirectories to the Visual Studio. The CMake files for the aformentioned subdirectories are structured as followed.
+This creates the .sln and adds the subdirectories to the Visual Studio. The CMake files for the subdirectories are structured as follows:
 ```Cmake
 # CMakeList.txt follows same structure as one provided in GAMR3531
 
@@ -40,7 +40,7 @@ project("FYP" VERSION 1.0.0)
 # Prevent windows.h min max macros upsetting std::min and std:max from algorithm.h
 add_compile_definitions(NOMINMAX)
 
-# Give access to the root CMakeLists.txt (this) file  and README in Solution explorer
+# Give access to the root CMakeLists.txt (this) file and README in Solution explorer
 add_custom_target(CMakeRoot SOURCES ${CMAKE_SOURCE_DIR}/CMakeLists.txt ${CMAKE_SOURCE_DIR}/README.md)
 
 # Add renderer2D
@@ -55,7 +55,7 @@ add_subdirectory("finalProject")
 # Startup project
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
 ```
-Demo and finalProject are structured identically. However, the CMake for the renderer2D has more for installing dependencies to the project. Examples being ENTT, and tracy. 
+Demo and finalProject are structured identically and only declares "include" and "src" files. However, the CMake for the renderer2D also handles installing dependencies for the project. Examples are ENTT, and tracy. 
 ```cmake
 FetchContent_Declare(
 	glm
@@ -90,5 +90,153 @@ FetchContent_Declare(entt
 	GIT_TAG	v3.13.2
 )
 ```
-ENTT is a 3rd party library for an entity component system. This was covered in the previous module and it made sense that if I wanted to use it, to implement it from the beginning rather than make the change part-way through. Tracy is a profiling application that I plan to utilise to continually optimise during devlopment.<br>
-### Getting Started
+ENTT is a 3rd party library for an entity component system that is used throughout develoipment. <br>
+Tracy is a profiling application that I plan to utilise to continually optimise this projetc.<br> 
+### Creating a Window and Establishing GLFW Context
+My window variable is a unique pointer to a GLFWwindow and GLFWWinDeleter, a lambda function that acts as the destructor for the window. 
+```cpp
+// Managed GLFW window handle. Uses custom deleter to call glfwDestroyWindow.
+	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
+
+/**
+ * @brief Unique pointer deleter type for managing GLFWwindow lifetime.
+ *
+ * This type can be used with `std::unique_ptr<GLFWwindow, GLFWWinDeleter>`
+ * to ensure `glfwDestroyWindow` is called when the wrapper is destroyed.
+ */
+using GLFWWinDeleter = decltype(
+	[](GLFWwindow* window) {
+		glfwDestroyWindow(window);
+	});
+```
+The properties of the window, e.g. size and title, are stored in a struct called WindowProperties. This is passed into one of the three main functions in the Window class, openWindow(). The other two relevant functions are initWindow() and update(). initWindow() is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with glfwInit(). The openWindow() creates a window and sets it to the current GLFW context using glfwMakeContextCurrent(). While inside this function I also check that GLAD has been correctly initalised. Finally, update() polls events with glfwPollEvents() and swaps buffers with glfwSwapBuffers(). This is done once per frame with deltaTime and a tick() function. <br>
+#### WindowProperties
+```cpp
+ /**
+  * @brief Configuration properties used when creating a window.
+  *
+  * Populate an instance of this struct and pass it to `Window::openWindow()`
+  * to control title, size and fullscreen / resizability behavior.
+  */
+struct WindowProperties {
+	// Window title string (null-terminated C string).
+	const char* title{ "" };
+	// Window size in pixels (width, height).
+	glm::ivec2 size{ 800, 600 };
+	// Whether the window can be resized by the user.
+	bool isResizeable{ true };
+	// Whether the window should be created fullscreen.
+	bool isFullscreen{ false };
+
+	WindowProperties() = default;
+
+	/**
+	 * @brief Construct a WindowProperties instance with explicit values.
+	 * @param newTitle Null-terminated C string for the window title.
+	 * @param s Initial window size as glm::ivec2(width, height).
+	 * @param resizeable If true, the window will be resizable.
+	 * @param fullscreen If true, the window will be created fullscreen.
+	 */
+	WindowProperties(const char* newTitle, glm::ivec2 s, bool resizeable, bool fullscreen) :
+		title(newTitle),
+		size(s),
+		isResizeable(resizeable),
+		isFullscreen(fullscreen)
+	{}
+};
+```
+#### initWindow()
+```cpp
+ /**
+  * @brief Initialize the underlying window subsystem (GLFW).
+  *
+  * Configures GLFW and sets the OpenGL context hints used when creating
+  * the window. This must be called before `openWindow()`.
+  */
+void Window::initWindow() {
+
+	if (!glfwInit()) {
+		throw std::runtime_error("Failed to initialise GLFW");
+	}
+
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+}
+```
+#### openWindow()
+```cpp
+/**
+ * @brief Create and open a GLFW window using the provided properties.
+ *
+ * Allocates the GLFW window and stores it in the managed unique_ptr with
+ * a custom deleter. Sets the OpenGL context current on the created window,
+ * registers the `Window` instance as the GLFW user pointer and installs a
+ * close-callback which sets the internal close flag.
+ *
+ * @param properties WindowProperties describing title, size and mode.
+ */
+void Window::openWindow(WindowProperties& properties) {
+	m_window = std::unique_ptr<GLFWwindow, GLFWWinDeleter>(glfwCreateWindow(properties.size.x, properties.size.y, properties.title, nullptr, nullptr));
+
+	if (m_window == nullptr) {
+		glfwTerminate();
+		throw std::runtime_error("Failed to create window");
+	}
+	glfwMakeContextCurrent(m_window.get());
+
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+		std::cout << "Failed to initialize GLAD" << std::endl;
+
+	glfwSwapInterval(0);
+
+	std::cout << "Version" << glGetString(GL_VERSION) << std::endl;
+
+	glfwSetWindowUserPointer(m_window.get(), static_cast<void*>(this));
+
+	glfwSetWindowCloseCallback(m_window.get(),
+		[](GLFWwindow* window)
+		{
+			Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
+			win->m_shouldClose = true;
+		}
+	);
+}
+```
+#### update()
+```cpp
+/**
+ * @brief Perform a single frame update for the window.
+ *
+ * Polls pending events, swaps the front and back buffers for the OpenGL
+ * context and updates per-frame timing via `tick()`.
+ */
+void Window::onUpdate() {
+	float timestep = m_deltaTime;
+	glfwPollEvents();
+	glfwSwapBuffers(m_window.get());
+	tick();
+}
+```
+#### tick()
+```cpp
+/**
+ * @brief Update internal timing values for the current frame.
+ *
+ * Reads the global GLFW time and computes `m_deltaTime` as the difference
+ * from the previous frame time. Updates `m_lastFrame` for the next tick.
+ */
+void Window::tick() {
+	m_currentFrame = glfwGetTime();
+	m_deltaTime = m_currentFrame - m_lastFrame;
+	m_lastFrame = m_currentFrame;
+}
+```
+An addition function that is important for stopping the window from closing immediately upon open is an inline function called shouldClose() which return the boolean m_shouldClose.
+```cpp
+	/**
+	 * @brief Query whether the window has requested to close.
+	 * @return True if the window should close, false otherwise.
+	 */
+	inline bool shouldClose() { return m_shouldClose; }
+```
