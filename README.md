@@ -109,7 +109,7 @@ using GLFWWinDeleter = decltype(
 		glfwDestroyWindow(window);
 	});
 ```
-The properties of the window, e.g. size and title, are stored in a struct called WindowProperties. This is passed into one of the three main functions in the Window class, openWindow(). The other two relevant functions are initWindow() and update(). initWindow() is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with glfwInit(). The openWindow() creates a window and sets it to the current GLFW context using glfwMakeContextCurrent(). While inside this function I also check that GLAD has been correctly initalised. Finally, update() polls events with glfwPollEvents() and swaps buffers with glfwSwapBuffers(). This is done once per frame with deltaTime and a tick() function. <br>
+The properties of the window, e.g. size and title, are stored in a struct called ```WindowProperties```. This is passed into one of the three main functions in the Window class, ```openWindow()```. The other two relevant functions are ```initWindow()``` and ```update()```. ```initWindow()``` is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with ```glfwInit()```. The ```openWindow()``` creates a window and sets it to the current GLFW context using ```glfwMakeContextCurrent()```. While inside this function I also check that GLAD has been correctly initalised. Finally, ```update()``` polls events with ```glfwPollEvents()``` and swaps buffers with ```glfwSwapBuffers()```. This is done once per frame with deltaTime and a ```tick()``` function. <br>
 #### WindowProperties
 ```cpp
  /**
@@ -232,11 +232,86 @@ void Window::tick() {
 	m_lastFrame = m_currentFrame;
 }
 ```
-An addition function that is important for stopping the window from closing immediately upon open is an inline function called shouldClose() which return the boolean m_shouldClose.
+An addition function that is important for stopping the window from closing immediately upon open is an inline function called ```shouldClose()``` which return the boolean m_shouldClose.
 ```cpp
 	/**
 	 * @brief Query whether the window has requested to close.
 	 * @return True if the window should close, false otherwise.
 	 */
 	inline bool shouldClose() { return m_shouldClose; }
+``` 
+<br> Demo.cpp and demo.hpp act as my application and are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. Below is the ```init()``` function for demo.
+```cpp
+ /**
+  * @brief Initialize the demo application.
+  *
+  * Configures window properties (title, size, resizability), initializes
+  * the platform window subsystem and opens the application window.
+  * After successful initialization, sets the internal running flag so
+  * the main loop in `run()` will execute.
+  */
+void Demo::init() {
+	// Configure window properties
+	WindowProperties winProp;
+	winProp.title = "Demo Project";
+	winProp.size = glm::ivec2(1024, 800);
+	winProp.isResizeable = false;
+
+	// Initialize window subsystem and open the window with configured properties
+	m_window.initWindow();
+	m_window.openWindow(winProp);
+	// Mark the application as running
+	m_isRunning = true;
+}
 ```
+The next function in demo.cpp is ```run()``` which contains a while loop that keeps the render window open for as long as ```m_isRunning``` is true. Inside of this loop is ```m_window.update()```. For more details on what the function does, go to the section where I discuss setting up the render window.
+```cpp
+/**
+ * @brief Run the application's main loop.
+ *
+ * Repeatedly polls window events and updates the window until a close
+ * request is detected. When `m_window.shouldClose()` returns true, the
+ * loop exits and the application will stop running.
+ */
+void Demo::run() {
+	while (m_isRunning) {
+		// Exit when the window requests close
+		m_isRunning = !m_window.shouldClose();
+		// Perform per-frame update (event polling, swap buffers, etc.)
+		m_window.onUpdate();
+	}
+	glfwTerminate();
+}
+```
+<br>Finally, main.cpp acts as an entry point and simply initialises and runs the project using an instance of demo to call the required functions. The code for main.cpp can be seen below:
+```cpp
+#pragma once
+#include "demo.hpp"
+
+/**
+ * @file main.cpp
+ * @brief Program entry point for the Demo application.
+ *
+ * Creates a `Demo` instance, initializes application subsystems and
+ * enters the application's main loop.
+ */
+
+ /**
+  * @brief Application entry point.
+  *
+  * Constructs the `Demo` object, calls `init()` to prepare required
+  * resources (window, renderer, etc.) and then calls `run()` to execute
+  * the main loop until the application exits.
+  *
+  * @return Exit code (0 indicates successful execution).
+  */
+int main() {
+
+	Demo test;
+	test.init();
+	test.run();
+
+	return 0;
+}
+```
+### Adding Shapes
