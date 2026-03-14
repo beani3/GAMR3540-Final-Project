@@ -12,6 +12,7 @@ project(${Demo_NAME} VERSION 1.0.0)
 
 # Header Files
 set (PROJECT_HEADER_FILES
+	"include/assets/shapes.hpp"
 	"include/demo.hpp"
 )
 
