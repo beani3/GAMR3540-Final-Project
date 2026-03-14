@@ -2,7 +2,7 @@
 
 cmake_minimum_required(VERSION 3.10...3.29)
 
-project("FYP" VERSION 1.0.0)
+project("Final Year Project" VERSION 1.0.0)
 
 # Prevent windows.h min max macros upsetting std::min and std:max from algorithm.h
 add_compile_definitions(NOMINMAX)
