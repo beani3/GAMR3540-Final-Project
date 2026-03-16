@@ -24,12 +24,16 @@
 */
 var NAVTREE =
 [
-  [ "GAMR3540-Final-Year-Project", "index.html", ]
+  [ "3540-Final-Year-Project", "index.html", [
+    [ "Files", "files.html", [
+      [ "File List", "files.html", "files_dup" ]
+    ] ]
+  ] ]
 ];
 
 var NAVTREEINDEX =
 [
-"index.html"
+"dir_10713331a9c2c730d0277dc05e8141d6.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
