@@ -119,7 +119,7 @@ add_library(stb_image_impl STATIC "${STB_IMAGE_DIR}/stbImage/stb_image.cpp")
 target_include_directories(stb_image_impl PUBLIC "${STB_IMAGE_DIR}")
 
 # Use C++20 everywhere
-set_target_properties(${Demo_NAME} PROPERTIES CXX_STANDARD 20)
+set_target_properties(${Prototype_NAME} PROPERTIES CXX_STANDARD 20)
 set_target_properties(${RENDERER_NAME} PROPERTIES CXX_STANDARD 20)
 set_target_properties(glm PROPERTIES CXX_STANDARD 20)
 set_target_properties(glfw PROPERTIES CXX_STANDARD 20)

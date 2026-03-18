@@ -1,5 +1,5 @@
 #pragma once
-#include "demo.hpp"
+#include "prototype.hpp"
 
 /**
  * @file main.cpp
@@ -20,9 +20,9 @@
   */
 int main() {
 
-	Demo test;
-	test.init();
-	test.run();
+	Prototype prototype;
+	prototype.init();
+	prototype.run();
 
 	return 0;
 }

@@ -17,7 +17,7 @@
   * simple lifecycle methods to initialize resources and run the
   * application's main loop.
   */
-class Demo {
+class Prototype {
 public:
 	/**
 	 * @brief Initialize the application.

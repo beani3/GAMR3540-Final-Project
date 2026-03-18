@@ -1,4 +1,4 @@
-#include "demo.hpp"
+#include "prototype.hpp"
 
 /**
  * @file demo.cpp
@@ -16,7 +16,7 @@
   * After successful initialization, sets the internal running flag so
   * the main loop in `run()` will execute.
   */
-void Demo::init() {
+void Prototype::init() {
 	// Configure window properties
 	WindowProperties winProp;
 	winProp.title = "Demo Project";
@@ -37,7 +37,7 @@ void Demo::init() {
  * request is detected. When `m_window.shouldClose()` returns true, the
  * loop exits and the application will stop running.
  */
-void Demo::run() {
+void Prototype::run() {
 	while (m_isRunning) {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
