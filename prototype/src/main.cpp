@@ -1,5 +1,5 @@
 #pragma once
-#include "prototype.hpp"
+#include "core/application.hpp"
 
 /**
  * @file main.cpp
@@ -20,9 +20,9 @@
   */
 int main() {
 
-	Prototype prototype;
-	prototype.init();
-	prototype.run();
+	Application app;
+	app.init();
+	app.run();
 
 	return 0;
 }

@@ -4,7 +4,7 @@ set(Prototype_NAME "prototype")
 
 project(${Prototype_NAME} VERSION 1.0.0)
 
-# Demo Files
+# Prototype Files
 
 # Shader Files
 #set (PROJECT_SHADER_FILES
@@ -12,12 +12,13 @@ project(${Prototype_NAME} VERSION 1.0.0)
 
 # Header Files
 set (PROJECT_HEADER_FILES
-	"include/assets/shapes.hpp"
+	"include/core/application.hpp"
 	"include/prototype.hpp"
 )
 
 # Source Files
 set (PROJECT_SOURCE_FILES
+	"src/core/application.cpp"
 	"src/main.cpp"
 	"src/prototype.cpp"
 )
@@ -25,7 +26,7 @@ set (PROJECT_SOURCE_FILES
 # Add excutable target and include directory
 add_executable(${Prototype_NAME} ${PROJECT_SOURCE_FILES} ${PROJECT_HEADER_FILES})
 target_include_directories(${Prototype_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_include_directories(${Prototype_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/demo/include")
+target_include_directories(${Prototype_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/prototype/include")
 
 # Visual Studio filters
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES ${PROJECT_SOURCE_FILES})

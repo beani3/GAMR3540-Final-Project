@@ -14,10 +14,10 @@ add_custom_target(CMakeRoot SOURCES ${CMAKE_SOURCE_DIR}/CMakeLists.txt ${CMAKE_S
 add_subdirectory("renderer2D")
 
 # Add demo
-add_subdirectory("demo")
+add_subdirectory("prototype")
 
 # Add finalProject
 add_subdirectory("finalProject")
 
 # Startup project
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT prototype)

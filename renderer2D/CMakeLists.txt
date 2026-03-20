@@ -6,13 +6,17 @@ set(RENDERER_NAME "renderer2D")
 
 # Library Files
 set (RENDERER_HEADER_FILES
-	"include/assets/shader.hpp"
+	"include/core/scene.hpp"
+	"include/components/renderComponent.hpp"
+	"include/components/transformComponent.hpp"
+	"include/rendering/renderer.hpp"
 	"include/windows/window.hpp"
 	"include/renderer2D.hpp"
 )
 
 set (RENDERER_SOURCE_FILES
-	"src/assets/shader.cpp"
+	"src/core/scene.cpp"
+	"src/rendering/renderer.cpp"
 	"src/windows/window.cpp"
 )
 
