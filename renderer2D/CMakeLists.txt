@@ -15,7 +15,6 @@ set (RENDERER_HEADER_FILES
 )
 
 set (RENDERER_SOURCE_FILES
-	"src/core/scene.cpp"
 	"src/rendering/renderer.cpp"
 	"src/windows/window.cpp"
 )

@@ -1,5 +1,6 @@
 #pragma once
 #include "windows/window.hpp"
+#include "rendering/renderer.hpp"
 #include <iostream>
 
 /**
@@ -72,7 +73,12 @@ void Window::openWindow(WindowProperties& properties) {
  */
 void Window::onUpdate() {
 	float timestep = m_deltaTime;
+	Renderer renderer;
 	glfwPollEvents();
+
+	glClear(GL_COLOR_BUFFER_BIT);
+	renderer.drawQuad();
+
 	glfwSwapBuffers(m_window.get());
 	tick();
 }

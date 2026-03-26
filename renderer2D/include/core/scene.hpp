@@ -1,7 +1,6 @@
 #pragma once
+#include <entt/entt.hpp>
 
-class Scene {
-public:
-
-private:
+struct Scene {
+	entt::registry m_entities;
 };

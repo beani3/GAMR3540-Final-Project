@@ -7,8 +7,10 @@ project(${Prototype_NAME} VERSION 1.0.0)
 # Prototype Files
 
 # Shader Files
-#set (PROJECT_SHADER_FILES
-#)
+set (PROJECT_SHADER_FILES
+	"assets/shaders/quadVert.glsl"
+	"assets/shaders/quadFrag.glsl"
+)
 
 # Header Files
 set (PROJECT_HEADER_FILES
