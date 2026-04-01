@@ -8,10 +8,17 @@
 #include <string>
 
 struct Vertex {
-	glm::vec4 colour;
-	glm::vec2 position;
-	glm::vec2 uv;
-	uint64_t textureHandle;
+	glm::vec4 colour; //!< RGBA colour of the vertex
+	glm::vec2 position; //!< Position of the vertex in 2D space
+	glm::vec2 uv; //!< Texture coordinates for the vertex
+	uint64_t textureHandle; //!< Handle to the texture associated with the vertex (if any)
+};
+
+struct TextureDescription {
+	uint32_t width{ 0 }; //!< Texture width in pixels
+	uint32_t height{ 0 }; //!< Texture height in pixels
+	uint32_t channels{ 0 }; //!< Number of channels in the texture (e.g. 3 for RGB, 4 for RGBA)
+	uint32_t wrapMethod{ 0 }; //!< Texture wrapping method (e.g. GL_REPEAT, GL_CLAMP_TO_EDGE)
 };
 
 class Renderer {
@@ -19,17 +26,22 @@ public:
 	Renderer(); //!< Default Ctor
 	~Renderer(); //!< Default Dstor
 	void onRender(Scene scene); //!< Scene contains camera and quads
-	void drawQuad();
+	void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
+	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the SSBO
 private:
 	bool CompileShader(GLuint shaderObj, std::string src, GLuint shaderType);
 	void begin();
 	void end();
 	void flush();
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
+	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
+private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	size_t m_shaderID{ 0 };
 	size_t m_fboID{ 0 };
 	size_t m_ssboID{ 0 };
 	size_t m_uboID{ 0 };
 	size_t m_vaoID{ 0 };
+	uint64_t m_defaultTextureHandle{ 0 };
+	const glm::vec4 m_defaultColour{ glm::vec4(1.f) };
 };
