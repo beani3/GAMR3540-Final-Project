@@ -10,6 +10,8 @@ project(${Prototype_NAME} VERSION 1.0.0)
 set (PROJECT_SHADER_FILES
 	"assets/shaders/quadVert.glsl"
 	"assets/shaders/quadFrag.glsl"
+	"assets/shaders/quadPVPVert.glsl"
+	"assets/shaders/quadPVPFrag.glsl"
 )
 
 # Header Files

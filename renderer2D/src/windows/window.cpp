@@ -77,7 +77,8 @@ void Window::onUpdate() {
 	glfwPollEvents();
 
 	glClear(GL_COLOR_BUFFER_BIT);
-	renderer.drawQuad();
+	// renderer.drawQuad();
+	renderer.drawQuadSSBO();
 
 	glfwSwapBuffers(m_window.get());
 	tick();

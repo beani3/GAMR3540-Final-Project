@@ -37,6 +37,7 @@ private:
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
+	std::vector<uint32_t> m_cpuIndexBuffer; //!< Stores index data passed in from SSBO
 	size_t m_shaderID{ 0 };
 	size_t m_fboID{ 0 };
 	size_t m_ssboID{ 0 };
