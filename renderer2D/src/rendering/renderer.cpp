@@ -107,15 +107,13 @@ void Renderer::drawQuad() {
 }
 
 void Renderer::drawQuadSSBO() {
+	m_cpuVertBuffer.clear(); //!< Clear CPU vertex buffer to prepare for new data from SSBO
+
 	glm::vec2 vertices[] = {
 		glm::vec2(-0.5f, -0.5f),	//!< Bottom-left
 		glm::vec2(0.5f, -0.5f),		//!< Bottom-right
 		glm::vec2(-0.5f, 0.5f),		//!< Top-left
 		glm::vec2(0.5f, 0.5f)		//!< Top_right
-	};
-
-	uint32_t indices[] = {
-		0, 1, 2, 0, 2, 3 //!< Indexs for two triangles that make up the quad (0,1,2) and (0,2,3)
 	};
 
 	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
@@ -128,31 +126,18 @@ void Renderer::drawQuadSSBO() {
 		});
 	}
 
-	/** Push indices to CPU-side vertex buffer to be accessed by SSBO */
-	for (int i = 0; i < 6; i++) { //!< Only working with quads so 6 indices
-		m_cpuIndexBuffer.push_back(indices[i]);
-	}
-
+	GLuint dataVertices;
 	const size_t sizeVertices = sizeof(Vertex) * m_cpuVertBuffer.size();
-	const size_t sizeIndices = sizeof(uint32_t) * m_cpuIndexBuffer.size();
-
-	GLuint dataIndices, dataVertices;
-
-	/** Create IBO */
-	glCreateBuffers(1, &dataIndices);
-	glNamedBufferStorage(dataIndices, sizeIndices, (const void*) m_cpuIndexBuffer.data(), 0);
 
 	/** Create VBO */
 	glCreateBuffers(1, &dataVertices);
 	glNamedBufferStorage(dataVertices, sizeVertices, (const void*) m_cpuVertBuffer.data(), 0);
 
 	GLuint vao; //!< Create VAO
-	glCreateBuffers(1, &vao);
+	glCreateVertexArrays(1, &vao);
 	glBindVertexArray(vao);
-	glVertexArrayElementBuffer(vao, dataIndices);
 
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataIndices);
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataVertices);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataVertices);
 
 	/** Bind Vertex Shader */
 	const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
@@ -198,7 +183,6 @@ void Renderer::drawQuadSSBO() {
 	glLinkProgram(shaderProgram);
 
 	glUseProgram(shaderProgram);
-	glBindVertexArray(vao);
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 

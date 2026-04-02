@@ -12,6 +12,7 @@ struct Vertex {
 	glm::vec2 position; //!< Position of the vertex in 2D space
 	glm::vec2 uv; //!< Texture coordinates for the vertex
 	uint64_t textureHandle; //!< Handle to the texture associated with the vertex (if any)
+	uint64_t padding; //!< Padding to ensure struct is rounded to 16-byte boundary for optimal GPU access
 };
 
 struct TextureDescription {
@@ -37,7 +38,6 @@ private:
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
-	std::vector<uint32_t> m_cpuIndexBuffer; //!< Stores index data passed in from SSBO
 	size_t m_shaderID{ 0 };
 	size_t m_fboID{ 0 };
 	size_t m_ssboID{ 0 };
