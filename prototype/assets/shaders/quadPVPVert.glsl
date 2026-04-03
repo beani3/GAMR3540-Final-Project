@@ -13,16 +13,12 @@ layout (std430, binding = 0) readonly buffer vertexSSBO {
 	Vertex vertices[];
 };
 
-void main() {
-//   vec2 pos[4] = vec2[](
-//        vec2(-0.5, -0.5),
-//        vec2( 0.5, -0.5),
-//        vec2(-0.5,  0.5),
-//        vec2( 0.5,  0.5)
-//    );
-//
-//    gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0);
+layout (std140, binding = 1) uniform b_camera2D {
+	uniform mat4 view;
+	uniform mat4 projection;
+};
 
+void main() {
 	vec2 pos = vertices[gl_VertexID].position;
 	gl_Position = vec4(pos, 0.0, 1.0);
 }

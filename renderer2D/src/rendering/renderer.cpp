@@ -1,10 +1,12 @@
 #include "rendering/renderer.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
+#include "windows/window.hpp"
 #include <stdexcept>
 #include <filesystem>
 #include <sstream>
 #include <fstream>
+#include <glm/ext/matrix_clip_space.hpp>
 
 Renderer::Renderer() {
 
@@ -103,17 +105,17 @@ void Renderer::drawQuad() {
 
 	glUseProgram(shaderProgram);
 	glBindVertexArray(vao);
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the VBO
 }
 
 void Renderer::drawQuadSSBO() {
 	m_cpuVertBuffer.clear(); //!< Clear CPU vertex buffer to prepare for new data from SSBO
 
 	glm::vec2 vertices[] = {
-		glm::vec2(-0.5f, -0.5f),	//!< Bottom-left
-		glm::vec2(0.5f, -0.5f),		//!< Bottom-right
-		glm::vec2(-0.5f, 0.5f),		//!< Top-left
-		glm::vec2(0.5f, 0.5f)		//!< Top_right
+		glm::vec2(-0.25f, -0.25f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.25f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.25f),	//!< Top-left
+		glm::vec2(0.25f, 0.25f)		//!< Top_right
 	};
 
 	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
@@ -183,7 +185,17 @@ void Renderer::drawQuadSSBO() {
 	glLinkProgram(shaderProgram);
 
 	glUseProgram(shaderProgram);
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+	/** Binding camera uniform */
+	glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
+	GLuint viewLoc = glGetUniformLocation(shaderProgram, "view");
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
+
+	glm::mat4 projection = glm::ortho(0, 1024, 0, 800, 1, 100); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
+	GLuint projLoc = glGetUniformLocation(shaderProgram, "projection");
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
+
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
 }
 
 /** Overloaded drawQuad function that takes in vertex attributes directly */ 
