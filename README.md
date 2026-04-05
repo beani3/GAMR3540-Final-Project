@@ -1,7 +1,7 @@
 # 2D Renderer Final Year Project - DRAFT
 ## James Tebbutt (P2802744)
 ### Project Intentions
-My aim for this project was to create a functional 2D renderer, with Programmable Vertex Pulling, and make a demo in the engine to demonstrtate its functionality. The scope and complexity of the game depends on the time it takes to write the renderer and all of its components<br>
+
 ### CMake Structure
 The root CMakeLists.txt is detailed below:
 ```cmake
@@ -9,7 +9,7 @@ The root CMakeLists.txt is detailed below:
 
 cmake_minimum_required(VERSION 3.10...3.29)
 
-project("FYP" VERSION 1.0.0)
+project("Final Year Project" VERSION 1.0.0)
 
 # Prevent windows.h min max macros upsetting std::min and std:max from algorithm.h
 add_compile_definitions(NOMINMAX)
@@ -20,8 +20,8 @@ add_custom_target(CMakeRoot SOURCES ${CMAKE_SOURCE_DIR}/CMakeLists.txt ${CMAKE_S
 # Add renderer2D
 add_subdirectory("renderer2D")
 
-# Add demo
-add_subdirectory("demo")
+# Add prototype
+add_subdirectory("prototype")
 
 # Add finalProject
 add_subdirectory("finalProject")
@@ -29,34 +29,46 @@ add_subdirectory("finalProject")
 # Startup project
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
 ```
-This creates the .sln and adds the subdirectories to the Visual Studio. The CMake files for the subdirectories are structured as follows:
+This creates the .sln and adds the subdirectories to the Visual Studio. The CMakeFiles.txt for the Renderer2D subdirectory can be seen below:
 ```Cmake
 # CMakeList.txt follows same structure as one provided in GAMR3531
 
 cmake_minimum_required(VERSION 3.10...3.29)
 
-project("FYP" VERSION 1.0.0)
+set(RENDERER_NAME "renderer2D")
 
-# Prevent windows.h min max macros upsetting std::min and std:max from algorithm.h
-add_compile_definitions(NOMINMAX)
+# Library Files
+set (RENDERER_HEADER_FILES
+	"include/core/scene.hpp"
+	"include/components/renderComponent.hpp"
+	"include/components/transformComponent.hpp"
+	"include/rendering/renderer.hpp"
+	"include/windows/window.hpp"
+	"include/renderer2D.hpp"
+)
 
-# Give access to the root CMakeLists.txt (this) file and README in Solution explorer
-add_custom_target(CMakeRoot SOURCES ${CMAKE_SOURCE_DIR}/CMakeLists.txt ${CMAKE_SOURCE_DIR}/README.md)
+set (RENDERER_SOURCE_FILES
+	"src/rendering/renderer.cpp"
+	"src/windows/window.cpp"
+)
 
-# Add renderer2D
-add_subdirectory("renderer2D")
-
-# Add demo
-add_subdirectory("demo")
-
-# Add finalProject
-add_subdirectory("finalProject")
-
-# Startup project
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
+# Add library target (renderer) and include directory
+add_library(${RENDERER_NAME} ${RENDERER_SOURCE_FILES} ${RENDERER_HEADER_FILES})
+target_include_directories(${RENDERER_NAME} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# Visual Studio filters
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES ${RENDERER_SOURCE_FILES})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "include" FILES ${RENDERER_HEADER_FILES})
 ```
-Demo and finalProject are structured identically and only declares "include" and "src" files. However, the CMake for the renderer2D also handles installing dependencies for the project. Examples are ENTT, and tracy. 
+Prototype and finalProject are structured identically and only declares "include" and "src" files. However, the CMake for the renderer2D also handles installing dependencies for the project. Examples are ENTT, and tracy. 
 ```cmake
+# Add external libraries
+include(FetchContent)
+
+find_package(OpenGL REQUIRED)
+
+set(GLM_ENABLE_CXX_20 ON CACHE BOOL "" FORCE)
+set(GLM_BUILD_LIBRARY ON CACHE BOOL "" FORCE)
+
 FetchContent_Declare(
 	glm
 	GIT_REPOSITORY	https://github.com/g-truc/glm.git
@@ -240,7 +252,7 @@ An addition function that is important for stopping the window from closing imme
 	 */
 	inline bool shouldClose() { return m_shouldClose; }
 ``` 
-<br> Demo.cpp and demo.hpp act as my application and are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. Below is the ```init()``` function for demo.
+<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. Below is the ```init()``` function for Application.
 ```cpp
  /**
   * @brief Initialize the demo application.
@@ -250,7 +262,7 @@ An addition function that is important for stopping the window from closing imme
   * After successful initialization, sets the internal running flag so
   * the main loop in `run()` will execute.
   */
-void Demo::init() {
+void Application::init() {
 	// Configure window properties
 	WindowProperties winProp;
 	winProp.title = "Demo Project";
@@ -264,7 +276,7 @@ void Demo::init() {
 	m_isRunning = true;
 }
 ```
-The next function in demo.cpp is ```run()``` which contains a while loop that keeps the render window open for as long as ```m_isRunning``` is true. Inside of this loop is ```m_window.update()```. For more details on what the function does, go to the section where I discuss setting up the render window.
+The next function in application.cpp is ```run()``` which contains a while loop that keeps the render window open for as long as ```m_isRunning``` is true. Inside of this loop is ```m_window.update()```. For more details on what the function does, go to the section where I discuss setting up the render window.
 ```cpp
 /**
  * @brief Run the application's main loop.
@@ -273,7 +285,7 @@ The next function in demo.cpp is ```run()``` which contains a while loop that ke
  * request is detected. When `m_window.shouldClose()` returns true, the
  * loop exits and the application will stop running.
  */
-void Demo::run() {
+void Application::run() {
 	while (m_isRunning) {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
@@ -286,20 +298,20 @@ void Demo::run() {
 <br>Finally, main.cpp acts as an entry point and simply initialises and runs the project using an instance of demo to call the required functions. The code for main.cpp can be seen below:
 ```cpp
 #pragma once
-#include "demo.hpp"
+#include "application.hpp"
 
 /**
  * @file main.cpp
  * @brief Program entry point for the Demo application.
  *
- * Creates a `Demo` instance, initializes application subsystems and
+ * Creates a `Application` instance, initializes subsystems and
  * enters the application's main loop.
  */
 
  /**
   * @brief Application entry point.
   *
-  * Constructs the `Demo` object, calls `init()` to prepare required
+  * Constructs the `Application` object, calls `init()` to prepare required
   * resources (window, renderer, etc.) and then calls `run()` to execute
   * the main loop until the application exits.
   *
@@ -307,11 +319,24 @@ void Demo::run() {
   */
 int main() {
 
-	Demo test;
-	test.init();
-	test.run();
+	Application app;
+	app.init();
+	app.run();
 
 	return 0;
 }
 ```
-### Adding Shapes
+---
+### TO-DO List
+- [] Write up project intentions.
+- [x] Write up CMake Documentation.
+- [x] Document Window Generation and GL context code.
+- [x] Document main loop implementation.
+- [] Document quad generation.
+- [] Document quad generation with PVP, SSBOs, and adding camera.
+- [] Document scene creation and structure.
+- [] Document Renderer CTor.
+- [] Document Renderer DStor.
+- [] Document Render Functions. Begin(), end(), flush, onRender(), compileShader(), etc...
+- [] Reference code via doxygen rather than inserting code snippets.
+---
