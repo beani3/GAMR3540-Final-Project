@@ -18,7 +18,11 @@ layout (std140, binding = 1) uniform b_camera2D {
 	uniform mat4 projection;
 };
 
+// Outs
+out vec4 aCol;
+
 void main() {
 	vec2 pos = vertices[gl_VertexID].position;
+	aCol = vertices[gl_VertexID].colour;
 	gl_Position = vec4(pos, 0.0, 1.0);
 }

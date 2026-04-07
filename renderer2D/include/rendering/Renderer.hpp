@@ -5,7 +5,7 @@
 #include "windows/window.hpp"
 #include <vector>
 #include <glad/glad.h>
-#include <string>
+#include <filesystem>
 
 struct Vertex {
 	glm::vec4 colour; //!< RGBA colour of the vertex
@@ -30,12 +30,12 @@ public:
 	void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
 	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the SSBO
 private:
-	bool CompileShader(GLuint shaderObj, std::string src, GLuint shaderType);
 	void begin();
 	void end();
 	void flush();
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
+	bool CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	size_t m_shaderID{ 0 };
@@ -44,5 +44,5 @@ private:
 	size_t m_uboID{ 0 };
 	size_t m_vaoID{ 0 };
 	uint64_t m_defaultTextureHandle{ 0 };
-	const glm::vec4 m_defaultColour{ glm::vec4(1.f) };
+	const glm::vec4 m_defaultColour{ glm::vec4(1.f, 0.f, 0.f, 0.f) };
 };
