@@ -26,9 +26,9 @@ class Renderer {
 public:
 	Renderer(); //!< Default Ctor
 	~Renderer(); //!< Default Dstor
-	void onRender(Scene scene); //!< Scene contains camera and quads
+	void onRender(Scene& scene); //!< Scene contains camera and quads
 	void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
-	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the SSBO
+	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the GPU-side SSBO
 private:
 	void begin();
 	void end();
@@ -38,11 +38,11 @@ private:
 	bool CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
+	glm::vec4 m_defaultColour{ glm::vec4(1.0, 0.0, 0.0, 1.0) }; //!< Default colour for vertices
+	uint64_t m_defaultTextureHandle{ 0 }; //!< Default texture handle for vertices (0 indicates no texture)
 	size_t m_shaderID{ 0 };
 	size_t m_fboID{ 0 };
 	size_t m_ssboID{ 0 };
 	size_t m_uboID{ 0 };
 	size_t m_vaoID{ 0 };
-	uint64_t m_defaultTextureHandle{ 0 };
-	const glm::vec4 m_defaultColour{ glm::vec4(1.f, 0.f, 0.f, 0.f) };
 };

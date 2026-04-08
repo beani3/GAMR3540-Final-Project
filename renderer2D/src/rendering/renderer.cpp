@@ -15,7 +15,8 @@ Renderer::~Renderer() {
 	
 }
 
-void Renderer::onRender(Scene scene) {
+void Renderer::onRender(Scene& scene) {
+	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 	glClear(GL_COLOR_BUFFER_BIT);
 }
 
@@ -78,8 +79,8 @@ void Renderer::drawQuad() {
 	glBindVertexArray(vao);
 
 	/** Bind Vertex Shader */
-	GLuint vs = 0;
-	const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
+	GLuint vs, fs, shaderProgram;
+	const std::filesystem::path vsSrc = "./assets/shaders/quadVert.glsl";
 	std::fstream vsHandle(vsSrc.c_str(), std::ios::in);
 
 	std::stringstream sStream;
@@ -97,27 +98,24 @@ void Renderer::drawQuad() {
 	glCompileShader(vs);
 
 	/** Bind Fragment Shader */
-	GLuint fs = 0;
-	const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
-	
-	std::fstream vsHandle(fsSrc.c_str(), std::ios::in);
+	const std::filesystem::path fsSrc = "./assets/shaders/quadFrag.glsl";
+	std::fstream fsHandle(fsSrc.c_str(), std::ios::in);
 
-	std::stringstream sStream;
-	sStream << vsHandle.rdbuf();
-	vsHandle.close();
+	std::stringstream sStream_;
+	sStream_ << fsHandle.rdbuf();
+	fsHandle.close();
 
 	fs = glCreateShader(GL_FRAGMENT_SHADER);
 	if (fs == 0) {
 		throw std::runtime_error("failed to create shader");
 	}
-	std::string tmp = sStream.str();
-	const GLchar* source = tmp.c_str();
+	std::string tmp_ = sStream_.str();
+	const GLchar* source_ = tmp_.c_str();
 
-	glShaderSource(fs, 1, &source, 0);
+	glShaderSource(fs, 1, &source_, 0);
 	glCompileShader(fs);
 
 	/** Create shader program and attach VS and FS */
-	GLuint shaderProgram = 0;
 	shaderProgram = glCreateProgram();
 	glAttachShader(shaderProgram, vs);
 	glAttachShader(shaderProgram, fs);
@@ -129,8 +127,6 @@ void Renderer::drawQuad() {
 }
 
 void Renderer::drawQuadSSBO() {
-	m_cpuVertBuffer.clear(); //!< Clear CPU vertex buffer to prepare for new data from SSBO
-
 	glm::vec2 vertices[] = {
 		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
 		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
@@ -145,23 +141,22 @@ void Renderer::drawQuadSSBO() {
 			.position = vertices[i],
 			.uv = glm::vec2(0.f, 0.f),
 			.textureHandle = m_defaultTextureHandle
-		});
+			});
 	}
 
-	GLuint dataVertices;
-
 	/** Create VBO */
+	GLuint dataVertices;
 	glCreateBuffers(1, &dataVertices);
-	glNamedBufferStorage(dataVertices, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*) m_cpuVertBuffer.data(), 0);
+	glNamedBufferStorage(dataVertices, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), 0);
 
-	GLuint vao; //!< Create VAO
-	glCreateVertexArrays(1, &vao);
-	glBindVertexArray(vao);
+	GLuint quadVao; //!< Create VAO
+	glCreateVertexArrays(1, &quadVao);
+	glBindVertexArray(quadVao);
 
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataVertices);
 
 	/** Bind Vertex Shader */
-	GLuint vs = 0;
+	GLuint vs, fs, shaderProgram;
 	const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
 	std::fstream vsHandle(vsSrc.c_str(), std::ios::in);
 
@@ -180,27 +175,24 @@ void Renderer::drawQuadSSBO() {
 	glCompileShader(vs);
 
 	/** Bind Fragment Shader */
-	GLuint fs = 0;
 	const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
+	std::fstream fsHandle(fsSrc.c_str(), std::ios::in);
 
-	std::fstream vsHandle(fsSrc.c_str(), std::ios::in);
-
-	std::stringstream sStream;
-	sStream << vsHandle.rdbuf();
-	vsHandle.close();
+	std::stringstream sStream_;
+	sStream_ << fsHandle.rdbuf();
+	fsHandle.close();
 
 	fs = glCreateShader(GL_FRAGMENT_SHADER);
 	if (fs == 0) {
 		throw std::runtime_error("failed to create shader");
 	}
-	std::string tmp = sStream.str();
-	const GLchar* source = tmp.c_str();
+	std::string tmp_ = sStream_.str();
+	const GLchar* source_ = tmp_.c_str();
 
-	glShaderSource(fs, 1, &source, 0);
+	glShaderSource(fs, 1, &source_, 0);
 	glCompileShader(fs);
 
 	/** Create shader program and attach VS and FS */
-	GLuint shaderProgram = 0;
 	shaderProgram = glCreateProgram();
 	glAttachShader(shaderProgram, vs);
 	glAttachShader(shaderProgram, fs);
