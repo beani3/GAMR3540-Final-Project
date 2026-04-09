@@ -67,7 +67,13 @@ FetchContent_Declare(entt
 	GIT_TAG	v3.13.2
 )
 
-FetchContent_MakeAvailable(glm glfw glad tracy entt)
+
+FetchContent_Declare(stb
+  GIT_REPOSITORY https://github.com/nothings/stb.git
+  GIT_TAG master
+)
+
+FetchContent_MakeAvailable(glm glfw glad tracy entt stb)
 
 # Override Tracy's default settings
 message(STATUS "TRACY_ON_DEMAND: ON (On-demand profiling)")

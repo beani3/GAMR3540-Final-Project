@@ -29,6 +29,7 @@ public:
 	void onRender(Scene& scene); //!< Scene contains camera and quads
 	void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
 	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the GPU-side SSBO
+	void drawTexturedQuad(); //!< Draws a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
 private:
 	void begin();
 	void end();

@@ -6,6 +6,7 @@
 #include <sstream>
 #include <fstream>
 #include <glm/ext/matrix_clip_space.hpp>
+#include "stbImage/stb_image.h"
 
 Renderer::Renderer() {
 
@@ -210,6 +211,38 @@ void Renderer::drawQuadSSBO() {
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
 
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
+}
+
+void drawTexturedQuad() {
+	/** Define texture description */
+	TextureDescription texDesc = {
+		.width = 512,
+		.height = 512,
+		.channels = 4,
+		.wrapMethod = GL_REPEAT
+	};
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	/** Setting texture parameters */
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, texDesc.wrapMethod);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, texDesc.wrapMethod);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	/** Load data of texture */
+	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", (int*)&texDesc.width, (int*)&texDesc.height, (int*)&texDesc.channels, 0);
+
+	glm::vec2 vertices[] = {
+		// Positions				// UVs				
+		glm::vec2(-0.25f, -0.3f),	glm::vec2(1.f, 1.f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.3f),	glm::vec2(1.f, 0.f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.3f),	glm::vec2(0.f, 0.f),	//!< Top-left
+		glm::vec2(0.25f, 0.3f),		glm::vec2(0.f, 1.f)		//!< Top-right
+	};
+
+	
 }
 
 /** Overloaded drawQuad function that takes in vertex attributes directly */ 
