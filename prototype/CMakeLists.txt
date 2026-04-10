@@ -12,6 +12,8 @@ set (PROJECT_SHADER_FILES
 	"assets/shaders/quadFrag.glsl"
 	"assets/shaders/quadPVPVert.glsl"
 	"assets/shaders/quadPVPFrag.glsl"
+	"assets/shaders/texturedQuadVert.glsl"
+	"assets/shaders/texturedQuadFrag.glsl"
 )
 
 # Header Files

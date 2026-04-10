@@ -24,5 +24,5 @@ out vec4 aCol;
 void main() {
 	vec2 pos = vertices[gl_VertexID].position;
 	aCol = vertices[gl_VertexID].colour;
-	gl_Position = vec4(pos, 0.0, 1.0);
+	gl_Position = vec4(pos, 1.0, 1.0);
 }

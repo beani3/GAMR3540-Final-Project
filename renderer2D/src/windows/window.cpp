@@ -79,6 +79,7 @@ void Window::onUpdate() {
 	glClear(GL_COLOR_BUFFER_BIT);
 	// renderer.drawQuad();
 	renderer.drawQuadSSBO();
+	// renderer.drawTexturedQuad();
 
 	glfwSwapBuffers(m_window.get());
 	tick();
