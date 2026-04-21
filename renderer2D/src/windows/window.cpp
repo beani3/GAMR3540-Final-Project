@@ -76,9 +76,7 @@ void Window::onUpdate() {
 	Renderer renderer;
 	glfwPollEvents();
 
-	glClear(GL_COLOR_BUFFER_BIT);
-	renderer.drawQuadSSBO();
-	// renderer.drawTexturedQuad();
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
 
 	glfwSwapBuffers(m_window.get());
 	tick();

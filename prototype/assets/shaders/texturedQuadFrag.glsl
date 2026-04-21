@@ -4,9 +4,12 @@
 
 layout (location = 0) out vec4 fragColor;
 
+layout (std430, binding  = 1) readonly buffer handlesSSBO {
+	sampler2D textureHandles[];
+};
+
 in vec2 aUV;
-in sampler2D aTexHandle;
 
 void main() {
-	fragColor = texture(aTexHandle, aUV);
+	fragColor = texture(textureHandles[0], aUV);
 }

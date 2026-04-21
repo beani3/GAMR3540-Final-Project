@@ -7,7 +7,6 @@ struct Vertex {
 	vec4 colour;
 	vec2 position;
 	vec2 uv;
-	sampler2D texHandle;
 };
 
 // Buffers
@@ -20,12 +19,10 @@ layout (std140, binding = 1) uniform b_camera2D {
 	uniform mat4 projection;
 };
 
-out sampler2D aTexHandle;
 out vec2 aUV;
 
 void main() {
 	vec2 pos = vertices[gl_VertexID].position;
 	aUV = vertices[gl_VertexID].uv;
-	aTexHandle = vertices[gl_VertexID].texHandle;
 	gl_Position = vec4(pos, 1.0, 1.0);
 }

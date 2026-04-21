@@ -33,10 +33,10 @@ private:
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures
 
 	glm::vec2 m_quadVertices[4] {
-		glm::vec2(-0.25f, -0.25f),	//!< Bottom-left
-		glm::vec2(0.25f, -0.25f),	//!< Bottom-right
-		glm::vec2(-0.25f, 0.25f),	//!< Top-left
-		glm::vec2(0.25f, 0.25f)		//!< Top-right
+		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.3f),	//!< Top-left
+		glm::vec2(0.25f, 0.3f)		//!< Top-right
 	};
 
 	glm::vec4 m_defaultColour{ glm::vec4(1.0, 0.0, 0.0, 1.0) }; //!< Default colour for vertices
