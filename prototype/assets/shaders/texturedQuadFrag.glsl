@@ -5,9 +5,8 @@
 layout (location = 0) out vec4 fragColor;
 
 in vec2 aUV;
-flat in uint64_t aTexHandle;
+in sampler2D aTexHandle;
 
 void main() {
-	sampler2D tex = sampler2D(aTexHandle);
-	fragColor = texture(tex, aUV);
+	fragColor = texture(aTexHandle, aUV);
 }

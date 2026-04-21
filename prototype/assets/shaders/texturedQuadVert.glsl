@@ -7,7 +7,7 @@ struct Vertex {
 	vec4 colour;
 	vec2 position;
 	vec2 uv;
-	uint64_t texHandle;
+	sampler2D texHandle;
 };
 
 // Buffers
@@ -20,7 +20,7 @@ layout (std140, binding = 1) uniform b_camera2D {
 	uniform mat4 projection;
 };
 
-flat out uint64_t aTexHandle;
+out sampler2D aTexHandle;
 out vec2 aUV;
 
 void main() {

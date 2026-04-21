@@ -5,7 +5,6 @@ struct Vertex {
 	vec4 colour;
 	vec2 position;
 	vec2 uv;
-	uint texHandle;
 };
 
 // Buffers

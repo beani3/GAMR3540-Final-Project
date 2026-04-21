@@ -11,15 +11,6 @@ struct Vertex {
 	glm::vec4 colour; //!< RGBA colour of the vertex
 	glm::vec2 position; //!< Position of the vertex in 2D space
 	glm::vec2 uv; //!< Texture coordinates for the vertex
-	uint64_t textureHandle; //!< Handle to the texture associated with the vertex (if any)
-	uint64_t padding; //!< Padding to ensure struct is rounded to 16-byte boundary for optimal GPU access
-};
-
-struct TextureDescription {
-	uint32_t width{ 0 }; //!< Texture width in pixels
-	uint32_t height{ 0 }; //!< Texture height in pixels
-	uint32_t channels{ 0 }; //!< Number of channels in the texture (e.g. 3 for RGB, 4 for RGBA)
-	uint32_t wrapMethod{ 0 }; //!< Texture wrapping method (e.g. GL_REPEAT, GL_CLAMP_TO_EDGE)
 };
 
 class Renderer {
@@ -36,14 +27,24 @@ private:
 	void flush();
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
-	bool CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
+	GLuint CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
+	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures
+
+	glm::vec2 m_quadVertices[4] {
+		glm::vec2(-0.25f, -0.25f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.25f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.25f),	//!< Top-left
+		glm::vec2(0.25f, 0.25f)		//!< Top-right
+	};
+
 	glm::vec4 m_defaultColour{ glm::vec4(1.0, 0.0, 0.0, 1.0) }; //!< Default colour for vertices
 	uint64_t m_defaultTextureHandle{ 0 }; //!< Default texture handle for vertices (0 indicates no texture)
 	size_t m_shaderID{ 0 };
 	size_t m_fboID{ 0 };
-	size_t m_ssboID{ 0 };
+	size_t m_vertSsboID{ 0 };
+	size_t m_texSsboID{ 0 };
 	size_t m_uboID{ 0 };
 	size_t m_vaoID{ 0 };
 };
