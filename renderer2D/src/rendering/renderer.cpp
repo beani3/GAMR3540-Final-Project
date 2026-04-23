@@ -11,6 +11,10 @@
 Renderer::Renderer() {
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 	
+	/************************************
+	 * Vertex data SSBO setup
+	 ***********************************/
+
 	glm::vec2 uvs[] = {
 		glm::vec2(1.f, 1.f),	//!< Bottom-left
 		glm::vec2(1.f, 0.f),	//!< Bottom-right
@@ -37,10 +41,49 @@ Renderer::Renderer() {
 
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataVertices); //!< Bind VBO to SSBO binding point 0 for shader access
 
+	/************************************
+	 * Texture handle SSBO setup
+	 ***********************************/
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	/** Setting texture parameters */
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	int width = 512;
+	int height = 512;
+	int channels = 4;
+
+	/** Load data of texture */
+	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", &width, &height, &channels, 4);
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		throw std::runtime_error("Failed to load texture");
+	}
+	stbi_image_free(data);
+
+	GLuint64 handle = 0;
+	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
+	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
+	m_textureHandles.push_back(handle); //!< Store texture handle for later use (not used in shader yet)
+
+	GLuint dataHandles;
+	glCreateBuffers(1, &dataHandles);
+	glNamedBufferStorage(dataHandles, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
+
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
+
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 
-	drawQuadSSBO(); //!< Draw a quad using the vertex data stored in the GPU-side SSBO
-	// drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
+	// drawQuadSSBO(); //!< Draw a quad using the vertex data stored in the GPU-side SSBO
+	drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
 }
 
 Renderer::~Renderer() {
@@ -217,7 +260,7 @@ void Renderer::drawTexturedQuad() {
 	glCreateBuffers(1, &dataHandles);
 	glNamedBufferStorage(dataHandles, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
 
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataHandles);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;

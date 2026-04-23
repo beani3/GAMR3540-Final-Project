@@ -8,8 +8,10 @@ layout (std430, binding  = 1) readonly buffer handlesSSBO {
 	sampler2D textureHandles[];
 };
 
+in vec4 aCol;
 in vec2 aUV;
 
 void main() {
 	fragColor = texture(textureHandles[0], aUV);
+	// fragColor = aCol;
 }

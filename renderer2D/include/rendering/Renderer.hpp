@@ -11,6 +11,7 @@ struct Vertex {
 	glm::vec4 colour; //!< RGBA colour of the vertex
 	glm::vec2 position; //!< Position of the vertex in 2D space
 	glm::vec2 uv; //!< Texture coordinates for the vertex
+	// uint64_t padding; //!< Padding to ensure the struct is 32 bytes in size for std430 layout in shaders
 };
 
 class Renderer {
