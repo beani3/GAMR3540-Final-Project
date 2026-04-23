@@ -1,9 +1,11 @@
 # 2D Renderer Final Year Project - DRAFT
 ## James Tebbutt (P2802744)
 ### Project Intentions
-
+This project focuses on the design and development of a 2D rendering system, a core component in computer graphics used to display images, shapes, and animations on screen. It explores how graphical data is processed and transformed into visual output using rendering pipelines and efficient algorithms, including programmable vertex pulling for flexible data handling and bindless textures for scalable resource management. The work is situated within real-time graphics applications such as games and user interfaces. Key concepts such as coordinate systems, rasterisation, and drawing primitives are examined to establish a foundation for understanding modern 2D rendering systems.
 ### CMake Structure
-The root CMakeLists.txt is detailed below:
+<details>
+<summary> Root </summary>
+
 ```cmake
 # CMakeList.txt follows same structure as one provided in GAMR3531
 
@@ -29,7 +31,14 @@ add_subdirectory("finalProject")
 # Startup project
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
 ```
-This creates the .sln and adds the subdirectories to the Visual Studio. The CMakeFiles.txt for the Renderer2D subdirectory can be seen below:
+
+</details><br>
+
+This creates the .sln and adds the subdirectories to the Visual Studio. 
+
+<details>
+<summary> renderer2D CMake </summary>
+
 ```Cmake
 # CMakeList.txt follows same structure as one provided in GAMR3531
 
@@ -59,7 +68,14 @@ target_include_directories(${RENDERER_NAME} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES ${RENDERER_SOURCE_FILES})
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "include" FILES ${RENDERER_HEADER_FILES})
 ```
+
+</details><br>
+
 Prototype and finalProject are structured identically and only declares "include" and "src" files. However, the CMake for the renderer2D also handles installing dependencies for the project. Examples are ENTT, and tracy. 
+
+<details>
+<summary> Adding dependencies </summary>
+
 ```cmake
 # Add external libraries
 include(FetchContent)
@@ -102,14 +118,17 @@ FetchContent_Declare(entt
 	GIT_TAG	v3.13.2
 )
 ```
-ENTT is a 3rd party library for an entity component system that is used throughout develoipment. <br>
-Tracy is a profiling application that I plan to utilise to continually optimise this projetc.<br> 
+
+</details><br>
+
+ENTT is a 3rd party library for an entity component system that is used throughout development. Tracy is a profiling application that I plan to utilise to continually optimise this projetc.<br> 
 ### Creating a Window and Establishing GLFW Context
 My window variable is a unique pointer to a GLFWwindow and GLFWWinDeleter, a lambda function that acts as the destructor for the window. 
 ```cpp
 // Managed GLFW window handle. Uses custom deleter to call glfwDestroyWindow.
 	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
-
+```
+```cpp
 /**
  * @brief Unique pointer deleter type for managing GLFWwindow lifetime.
  *
@@ -121,8 +140,11 @@ using GLFWWinDeleter = decltype(
 		glfwDestroyWindow(window);
 	});
 ```
-The properties of the window, e.g. size and title, are stored in a struct called ```WindowProperties```. This is passed into one of the three main functions in the Window class, ```openWindow()```. The other two relevant functions are ```initWindow()``` and ```update()```. ```initWindow()``` is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with ```glfwInit()```. The ```openWindow()``` creates a window and sets it to the current GLFW context using ```glfwMakeContextCurrent()```. While inside this function I also check that GLAD has been correctly initalised. Finally, ```update()``` polls events with ```glfwPollEvents()``` and swaps buffers with ```glfwSwapBuffers()```. This is done once per frame with deltaTime and a ```tick()``` function. <br>
-#### WindowProperties
+The properties of the window, e.g. size and title, are stored in a struct called ```WindowProperties```. This is passed into one of the three main functions in the Window class, ```openWindow()```. The other two relevant functions are ```initWindow()``` and ```update()```. ```initWindow()``` is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with ```glfwInit()```. The ```openWindow()``` creates a window and sets it to the current GLFW context using ```glfwMakeContextCurrent()```. While inside this function I also check that GLAD has been correctly initalised. Finally, ```update()``` polls events with ```glfwPollEvents()``` and swaps buffers with ```glfwSwapBuffers()```. This is done once per frame with deltaTime and a ```tick()``` function.<br>
+
+<details>
+<summary> WindowProperties</summary>
+
 ```cpp
  /**
   * @brief Configuration properties used when creating a window.
@@ -157,7 +179,11 @@ struct WindowProperties {
 	{}
 };
 ```
-#### initWindow()
+
+</details>
+<details>
+<summary> initWindow() </summary>
+
 ```cpp
  /**
   * @brief Initialize the underlying window subsystem (GLFW).
@@ -176,7 +202,11 @@ void Window::initWindow() {
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 }
 ```
-#### openWindow()
+
+</details>
+<details>
+<summary> openWindow() </summary>
+
 ```cpp
 /**
  * @brief Create and open a GLFW window using the provided properties.
@@ -215,7 +245,11 @@ void Window::openWindow(WindowProperties& properties) {
 	);
 }
 ```
-#### update()
+
+</details>
+<details>
+<summary> update() </summary>
+
 ```cpp
 /**
  * @brief Perform a single frame update for the window.
@@ -230,7 +264,11 @@ void Window::onUpdate() {
 	tick();
 }
 ```
-#### tick()
+
+</details>
+<details>
+<summary> tick() </summary>
+
 ```cpp
 /**
  * @brief Update internal timing values for the current frame.
@@ -244,6 +282,9 @@ void Window::tick() {
 	m_lastFrame = m_currentFrame;
 }
 ```
+
+</details><br>
+
 An addition function that is important for stopping the window from closing immediately upon open is an inline function called ```shouldClose()``` which return the boolean m_shouldClose.
 ```cpp
 	/**
@@ -252,7 +293,11 @@ An addition function that is important for stopping the window from closing imme
 	 */
 	inline bool shouldClose() { return m_shouldClose; }
 ``` 
-<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. Below is the ```init()``` function for Application.
+<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. 
+
+<details>
+<summary> init() </summary>
+
 ```cpp
  /**
   * @brief Initialize the demo application.
@@ -276,7 +321,13 @@ void Application::init() {
 	m_isRunning = true;
 }
 ```
+
+</details><br>
+
 The next function in application.cpp is ```run()``` which contains a while loop that keeps the render window open for as long as ```m_isRunning``` is true. Inside of this loop is ```m_window.update()```. For more details on what the function does, go to the section where I discuss setting up the render window.
+
+<details>
+<summary> run() </summary>
 ```cpp
 /**
  * @brief Run the application's main loop.
@@ -295,7 +346,10 @@ void Application::run() {
 	glfwTerminate();
 }
 ```
-<br>Finally, main.cpp acts as an entry point and simply initialises and runs the project using an instance of demo to call the required functions. The code for main.cpp can be seen below:
+
+</details>
+
+<br>Finally, main.cpp acts as an entry point and simply initialises and runs the project using an instance of demo to call the required functions.
 ```cpp
 #pragma once
 #include "application.hpp"
@@ -328,7 +382,7 @@ int main() {
 ```
 ---
 ### TO-DO List
-- [] Write up project intentions.
+- [x] Write up project intentions.
 - [x] Write up CMake Documentation.
 - [x] Document Window Generation and GL context code.
 - [x] Document main loop implementation.
@@ -338,5 +392,4 @@ int main() {
 - [] Document Renderer CTor.
 - [] Document Renderer DStor.
 - [] Document Render Functions. Begin(), end(), flush, onRender(), compileShader(), etc...
-- [] Reference code via doxygen rather than inserting code snippets.
 ---
