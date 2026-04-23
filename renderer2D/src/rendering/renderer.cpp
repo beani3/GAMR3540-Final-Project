@@ -16,10 +16,10 @@ Renderer::Renderer() {
 	 ***********************************/
 
 	glm::vec2 uvs[] = {
-		glm::vec2(1.f, 1.f),	//!< Bottom-left
-		glm::vec2(1.f, 0.f),	//!< Bottom-right
-		glm::vec2(0.f, 0.f),	//!< Top-left
-		glm::vec2(0.f, 1.f)		//!< Top-right
+		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.3f),	//!< Top-left
+		glm::vec2(0.25f, 0.3f)		//!< Top-right
 	};
 
 	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
@@ -197,70 +197,36 @@ void Renderer::drawQuad() {
 }
 
 void Renderer::drawQuadSSBO() {
-	/** Bind Vertex Shader */
-	GLuint vs = 0;
-	const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
-	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
+	///** Bind Vertex Shader */
+	//GLuint vs = 0;
+	//const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
+	//vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
 
-	/** Bind Fragment Shader */
-	GLuint fs = 0;
-	const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
-	fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
+	///** Bind Fragment Shader */
+	//GLuint fs = 0;
+	//const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
+	//fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
 
-	/** Create shader program and attach VS and FS */
-	GLuint shaderProgram = 0;
-	shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vs);
-	glAttachShader(shaderProgram, fs);
-	glLinkProgram(shaderProgram);
+	///** Create shader program and attach VS and FS */
+	//GLuint shaderProgram = 0;
+	//shaderProgram = glCreateProgram();
+	//glAttachShader(shaderProgram, vs);
+	//glAttachShader(shaderProgram, fs);
+	//glLinkProgram(shaderProgram);
 
-	glUseProgram(shaderProgram);
+	//glUseProgram(shaderProgram);
 
-	/** Binding camera uniform */
-	glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
-	GLuint viewLoc = glGetUniformLocation(shaderProgram, "view");
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
+	///** Binding camera uniform */
+	//glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
+	//GLuint viewLoc = glGetUniformLocation(shaderProgram, "view");
+	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
 
-	glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
-	GLuint projLoc = glGetUniformLocation(shaderProgram, "projection");
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
+	//glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
+	//GLuint projLoc = glGetUniformLocation(shaderProgram, "projection");
+	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
 }
 
 void Renderer::drawTexturedQuad() {
-	GLuint texture;
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	/** Setting texture parameters */
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-	int width = 512;
-	int height = 512;
-	int channels = 4;
-
-	/** Load data of texture */
-	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", &width, &height, &channels, 4);
-	if (data) {
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	} else {
-		throw std::runtime_error("Failed to load texture");
-	}
-	stbi_image_free(data);
-
-	GLuint handle = 0;
-	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
-	glMakeImageHandleResidentARB(handle, GL_READ_ONLY); //!< Make texture handle resident for shader access (not used in shader yet)
-	m_textureHandles.push_back(handle); //!< Store texture handle for later use (not used in shader yet)
-
-	/** Create VBO */
-	GLuint dataHandles;
-	glCreateBuffers(1, &dataHandles);
-	glNamedBufferStorage(dataHandles, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
-
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
