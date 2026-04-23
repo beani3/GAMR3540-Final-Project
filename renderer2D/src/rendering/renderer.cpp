@@ -80,9 +80,9 @@ Renderer::Renderer() {
 
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
 
+	// glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 
-	// drawQuadSSBO(); //!< Draw a quad using the vertex data stored in the GPU-side SSBO
 	drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
 }
 
