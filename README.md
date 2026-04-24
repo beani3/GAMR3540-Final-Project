@@ -293,7 +293,7 @@ An addition function that is important for stopping the window from closing imme
 	 */
 	inline bool shouldClose() { return m_shouldClose; }
 ``` 
-<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```Window m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. 
+<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. 
 
 <details>
 <summary> init() </summary>
@@ -328,6 +328,7 @@ The next function in application.cpp is ```run()``` which contains a while loop 
 
 <details>
 <summary> run() </summary>
+
 ```cpp
 /**
  * @brief Run the application's main loop.
@@ -356,7 +357,7 @@ void Application::run() {
 
 /**
  * @file main.cpp
- * @brief Program entry point for the Demo application.
+ * @brief Program entry point for the application.
  *
  * Creates a `Application` instance, initializes subsystems and
  * enters the application's main loop.
@@ -380,6 +381,12 @@ int main() {
 	return 0;
 }
 ```
+### Drawing Quads
+***TLDR - When referencting programmable vertex pulling in this documentation, It will be abreviated to pvp for consiseness. This is not to be confused with player versus player.*** <br>
+For the sake of testing and furthering my understanding, I drew quads with a VBO, pvp, and a combination of pvp and bindless textures. The renderer will use the latter of the three as it still maintains the same functionality as the other two on top of rendering textures.<br>
+
+#### Textured Quads with SSBOs and PVP
+
 ---
 ### TO-DO List
 - [x] Write up project intentions.
