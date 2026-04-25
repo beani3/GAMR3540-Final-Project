@@ -386,6 +386,122 @@ int main() {
 For the sake of testing and furthering my understanding, I drew quads with a VBO, pvp, and a combination of pvp and bindless textures. The renderer will use the latter of the three as it still maintains the same functionality as the other two on top of rendering textures.<br>
 
 #### Textured Quads with SSBOs and PVP
+To begin, I define the quad vertices in the header for use later when I pack the data into an SSBO.
+```cpp
+glm::vec2 m_quadVertices[4] {
+		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.3f),	//!< Top-left
+		glm::vec2(0.25f, 0.3f)	//!< Top-right
+	};
+```
+Next, I define a struct for the vertices and create a vector of struct that I'll populate with the vertex data to be read by the shader.
+```cpp
+struct Vertex {
+	glm::vec4 colour; //!< RGBA colour of the vertex
+	glm::vec2 position; //!< Position of the vertex in 2D space
+	glm::vec2 uv; //!< Texture coordinates for the vertex
+	// uint64_t padding; //!< Padding to ensure the struct is 32 bytes in size for std430 layout in shaders
+};
+```
+```cpp
+std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
+```
+The setup for the texture handle SSBO is the same as for the vertex data with the exception being, I'm not defining a struct but instead just creating a vector of uint64s that will be read by the fragment shader as Sampler2Ds. 
+```cpp
+std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures
+```
+With the setup done, I construct the quad in the Renderer class constructor. This includes:
+- Looping through each vertex and populating each vertex with their associated colour, position, and UV. 
+- Create the VAO and VBO for the quad.
+- Bind VBO to an SSBO at location 0. 
+- Create the texture and get its handle.
+- Make the texture handle the resident texture handle.
+- Push the handle back into the handle vector and construct VBO and SSBO at location 1.
+
+<details>
+<summary> Renderer CTor </summary>
+
+```cpp
+	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
+	
+	/************************************
+	 * Vertex data SSBO setup
+	 ***********************************/
+
+	glm::vec2 uvs[] = {
+		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
+		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
+		glm::vec2(-0.25f, 0.3f),	//!< Top-left
+		glm::vec2(0.25f, 0.3f)		//!< Top-right
+	};
+
+	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
+	for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
+		m_cpuVertBuffer.push_back({
+			.colour = m_defaultColour,
+			.position = m_quadVertices[i],
+			.uv = uvs[i],
+		});
+	}
+
+	GLuint quadVao; //!< Create VAO
+	glCreateVertexArrays(1, &quadVao);
+	glBindVertexArray(quadVao);
+
+	GLuint dataVertices; //!< Create VBO for vertices
+	glCreateBuffers(1, &dataVertices);
+	glNamedBufferStorage(dataVertices, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
+
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataVertices); //!< Bind VBO to SSBO binding point 0 for shader access
+
+	/************************************
+	 * Texture handle SSBO setup
+	 ***********************************/
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	/** Setting texture parameters */
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	int width = 512;
+	int height = 512;
+	int channels = 4;
+
+	/** Load data of texture */
+	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", &width, &height, &channels, 4);
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		throw std::runtime_error("Failed to load texture");
+	}
+	stbi_image_free(data);
+
+	GLuint64 handle = 0;
+	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
+	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
+	m_textureHandles.push_back(handle); //!< Store texture handle for later use (not used in shader yet)
+
+	GLuint dataHandles;
+	glCreateBuffers(1, &dataHandles);
+	glNamedBufferStorage(dataHandles, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
+
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
+
+	// glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
+	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
+
+	drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
+```
+
+</details>
+
 
 ---
 ### TO-DO List
@@ -393,10 +509,7 @@ For the sake of testing and furthering my understanding, I drew quads with a VBO
 - [x] Write up CMake Documentation.
 - [x] Document Window Generation and GL context code.
 - [x] Document main loop implementation.
-- [] Document quad generation.
-- [] Document quad generation with PVP, SSBOs, and adding camera.
+- [] Document textured quad with SSBOs and pvp.
 - [] Document scene creation and structure.
-- [] Document Renderer CTor.
-- [] Document Renderer DStor.
-- [] Document Render Functions. Begin(), end(), flush, onRender(), compileShader(), etc...
+- [] Document Renderer class.
 ---
