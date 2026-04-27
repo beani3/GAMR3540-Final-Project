@@ -45,33 +45,16 @@ Renderer::Renderer() {
 	 * Texture handle SSBO setup
 	 ***********************************/
 
-	GLuint texture;
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	/** Setting texture parameters */
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	TextureDescription quadTexDesc = {
+		.src = "./assets/textures/missing_texture.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
 
-	int width = 512;
-	int height = 512;
-	int channels = 4;
-
-	/** Load data of texture */
-	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", &width, &height, &channels, 4);
-	if (data) {
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else {
-		throw std::runtime_error("Failed to load texture");
-	}
-	stbi_image_free(data);
-
-	GLuint64 handle = 0;
-	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
-	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
+	GLuint texture = 0;
+	texture = loadTexture(texture, quadTexDesc); //!< Load texture and get OpenGL texture ID
+	GLuint handle = getHandle(texture); //!< Get texture handle for bindless textures (not used in shader yet)
 	m_textureHandles.push_back(handle); //!< Store texture handle for later use (not used in shader yet)
 
 	GLuint dataHandles;
@@ -121,6 +104,35 @@ GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& sr
 	glCompileShader(shaderObj);
 
 	return shaderObj;
+}
+
+GLuint Renderer::loadTexture(GLuint texture, TextureDescription texDesc) {
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	/** Setting texture parameters */
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	/** Load data of texture */
+	unsigned char* data = stbi_load(texDesc.src, &texDesc.width, &texDesc.height, &texDesc.channels, 4);
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texDesc.width, texDesc.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		throw std::runtime_error("Failed to load texture");
+	}
+	stbi_image_free(data);
+	return texture;
+}
+
+GLuint64 Renderer::getHandle(GLuint texture) {
+	GLuint64 handle = 0;
+	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
+	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
+	return handle;
 }
 
 void Renderer::drawQuad() {

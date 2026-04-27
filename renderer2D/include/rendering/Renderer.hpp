@@ -14,6 +14,13 @@ struct Vertex {
 	// uint64_t padding; //!< Padding to ensure the struct is 32 bytes in size for std430 layout in shaders
 };
 
+struct TextureDescription {
+	const char* src{ "" };
+	int width{ 256 };
+	int height{ 256 };
+	int channels{ 4 };
+};
+
 class Renderer {
 public:
 	Renderer(); //!< Default Ctor
@@ -29,6 +36,9 @@ private:
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
 	GLuint CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
+	GLuint loadTexture(GLuint texture, TextureDescription texDesc);
+	GLuint64 getHandle(GLuint texture);
+
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures
