@@ -26,18 +26,18 @@ public:
 	Renderer(); //!< Default Ctor
 	~Renderer(); //!< Default Dstor
 	void onRender(Scene& scene); //!< Scene contains camera and quads
-	void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
-	void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the GPU-side SSBO
+	// void drawQuad(); //!< Draws a quad using the vertex data stored in the CPU vertex buffer
+	// void drawQuadSSBO(); //!< Draws a quad using the vertex data stored in the GPU-side SSBO
 	void drawTexturedQuad(); //!< Draws a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
+	GLuint CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
+	GLuint loadTexture(GLuint texture, TextureDescription texDesc);
+	GLuint64 getHandle(GLuint texture);
 private:
 	void begin();
 	void end();
 	void flush();
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
-	GLuint CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType);
-	GLuint loadTexture(GLuint texture, TextureDescription texDesc);
-	GLuint64 getHandle(GLuint texture);
 
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO

@@ -2,8 +2,9 @@
 #include <glm/glm.hpp>
 
 struct RenderComponent {
+	glm::vec2 vertices[4];
+	glm::vec2 uvs[4];
 	glm::vec4 colour{ glm::vec4(.5f) };
-	glm::vec2 uv{ glm::vec2(0.f, 1.f) };
 	uint64_t textureHandle{ 0 };
-	GLuint geometry{ 0 };
+	GLuint shaderProgram{ 0 };
 };

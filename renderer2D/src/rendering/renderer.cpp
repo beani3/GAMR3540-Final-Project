@@ -63,7 +63,7 @@ Renderer::Renderer() {
 
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
 
-	// glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
+	glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 
 	drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
@@ -74,7 +74,27 @@ Renderer::~Renderer() {
 }
 
 void Renderer::onRender(Scene& scene) {
-
+	//glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
+	//glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
+	//
+	//auto view = scene.m_entities.view<RenderComponent>(); //!< Get all entities with a RenderComponent
+	//view.each([&](auto& renderComp) {
+	//
+	//	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
+	//	for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
+	//		m_cpuVertBuffer.push_back({
+	//			.colour = renderComp.colour,
+	//			.position = renderComp.vertices[i],
+	//			.uv = renderComp.uvs[i],
+	//		});
+	//	}
+	//
+	//	m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use (not used in shader yet)
+	//
+	//	glUseProgram(renderComp.shaderProgram); //!< Use the shader program specified in the RenderComponent
+	//
+	//	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the VBO 
+	//});
 }
 
 void Renderer::end() {
@@ -135,108 +155,108 @@ GLuint64 Renderer::getHandle(GLuint texture) {
 	return handle;
 }
 
-void Renderer::drawQuad() {
-	//glm::vec2 vertices[] = {
-	//	glm::vec2(-0.5f, -0.5f),	//!< Bottom-left
-	//	glm::vec2(0.5f, -0.5f),		//!< Bottom-right
-	//	glm::vec2(-0.5f, 0.5f),		//!< Top-left
-	//	glm::vec2(0.5f, 0.5f)		//!< Top_right
-	//};
+//void Renderer::drawQuad() {
+//	glm::vec2 vertices[] = {
+//		glm::vec2(-0.5f, -0.5f),	//!< Bottom-left
+//		glm::vec2(0.5f, -0.5f),		//!< Bottom-right
+//		glm::vec2(-0.5f, 0.5f),		//!< Top-left
+//		glm::vec2(0.5f, 0.5f)		//!< Top_right
+//	};
+//
+//	GLuint vbo; //!< Create VBO
+//	glCreateBuffers(1, &vbo);
+//	glNamedBufferStorage(vbo, sizeof(glm::vec2) * 4, vertices, GL_DYNAMIC_STORAGE_BIT); //!< 4 is number of vec2 in vertex array
+//
+//	GLuint vao; //!< Create VAO
+//	glCreateVertexArrays(1, &vao);
+//	/**
+//	 * First 0 references the binding point of VAO.
+//	 * Second 0 indicates the offset
+//	 * Final value of 2 is the stride
+//	 */
+//	glVertexArrayVertexBuffer(vao, 0, vbo, 0, sizeof(float) * 2); //!< 2 is referencing the stride
+//	glEnableVertexArrayAttrib(vao, 0);
+//	glVertexArrayAttribFormat(vao, 0, 2, GL_FLOAT, GL_FALSE, 0);
+//	glVertexArrayAttribBinding(vao, 0, 0);
+//	glBindVertexArray(vao);
+//
+//	/** Bind Vertex Shader */
+//	GLuint vs, fs, shaderProgram;
+//	const std::filesystem::path vsSrc = "./assets/shaders/quadVert.glsl";
+//	std::fstream vsHandle(vsSrc.c_str(), std::ios::in);
+//
+//	std::stringstream sStream;
+//	sStream << vsHandle.rdbuf();
+//	vsHandle.close();
+//
+//	vs = glCreateShader(GL_VERTEX_SHADER);
+//	if (vs == 0) {
+//		throw std::runtime_error("failed to create shader");
+//	}
+//	std::string tmp = sStream.str();
+//	const GLchar* source = tmp.c_str();
+//
+//	glShaderSource(vs, 1, &source, 0);
+//	glCompileShader(vs);
+//
+//	/** Bind Fragment Shader */
+//	const std::filesystem::path fsSrc = "./assets/shaders/quadFrag.glsl";
+//	std::fstream fsHandle(fsSrc.c_str(), std::ios::in);
+//
+//	std::stringstream sStream_;
+//	sStream_ << fsHandle.rdbuf();
+//	fsHandle.close();
+//
+//	fs = glCreateShader(GL_FRAGMENT_SHADER);
+//	if (fs == 0) {
+//		throw std::runtime_error("failed to create shader");
+//	}
+//	std::string tmp_ = sStream_.str();
+//	const GLchar* source_ = tmp_.c_str();
+//
+//	glShaderSource(fs, 1, &source_, 0);
+//	glCompileShader(fs);
+//
+//	/** Create shader program and attach VS and FS */
+//	shaderProgram = glCreateProgram();
+//	glAttachShader(shaderProgram, vs);
+//	glAttachShader(shaderProgram, fs);
+//	glLinkProgram(shaderProgram);
+//
+//	glUseProgram(shaderProgram);
+//
+//	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the VBO
+//}
 
-	//GLuint vbo; //!< Create VBO
-	//glCreateBuffers(1, &vbo);
-	//glNamedBufferStorage(vbo, sizeof(glm::vec2) * 4, vertices, GL_DYNAMIC_STORAGE_BIT); //!< 4 is number of vec2 in vertex array
-
-	//GLuint vao; //!< Create VAO
-	//glCreateVertexArrays(1, &vao);
-	///**
-	// * First 0 references the binding point of VAO.
-	// * Second 0 indicates the offset
-	// * Final value of 2 is the stride
-	// */
-	//glVertexArrayVertexBuffer(vao, 0, vbo, 0, sizeof(float) * 2); //!< 2 is referencing the stride
-	//glEnableVertexArrayAttrib(vao, 0);
-	//glVertexArrayAttribFormat(vao, 0, 2, GL_FLOAT, GL_FALSE, 0);
-	//glVertexArrayAttribBinding(vao, 0, 0);
-	//glBindVertexArray(vao);
-
-	///** Bind Vertex Shader */
-	//GLuint vs, fs, shaderProgram;
-	//const std::filesystem::path vsSrc = "./assets/shaders/quadVert.glsl";
-	//std::fstream vsHandle(vsSrc.c_str(), std::ios::in);
-
-	//std::stringstream sStream;
-	//sStream << vsHandle.rdbuf();
-	//vsHandle.close();
-
-	//vs = glCreateShader(GL_VERTEX_SHADER);
-	//if (vs == 0) {
-	//	throw std::runtime_error("failed to create shader");
-	//}
-	//std::string tmp = sStream.str();
-	//const GLchar* source = tmp.c_str();
-
-	//glShaderSource(vs, 1, &source, 0);
-	//glCompileShader(vs);
-
-	///** Bind Fragment Shader */
-	//const std::filesystem::path fsSrc = "./assets/shaders/quadFrag.glsl";
-	//std::fstream fsHandle(fsSrc.c_str(), std::ios::in);
-
-	//std::stringstream sStream_;
-	//sStream_ << fsHandle.rdbuf();
-	//fsHandle.close();
-
-	//fs = glCreateShader(GL_FRAGMENT_SHADER);
-	//if (fs == 0) {
-	//	throw std::runtime_error("failed to create shader");
-	//}
-	//std::string tmp_ = sStream_.str();
-	//const GLchar* source_ = tmp_.c_str();
-
-	//glShaderSource(fs, 1, &source_, 0);
-	//glCompileShader(fs);
-
-	///** Create shader program and attach VS and FS */
-	//shaderProgram = glCreateProgram();
-	//glAttachShader(shaderProgram, vs);
-	//glAttachShader(shaderProgram, fs);
-	//glLinkProgram(shaderProgram);
-
-	//glUseProgram(shaderProgram);
-
-	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the VBO
-}
-
-void Renderer::drawQuadSSBO() {
-	///** Bind Vertex Shader */
-	//GLuint vs = 0;
-	//const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
-	//vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
-
-	///** Bind Fragment Shader */
-	//GLuint fs = 0;
-	//const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
-	//fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
-
-	///** Create shader program and attach VS and FS */
-	//GLuint shaderProgram = 0;
-	//shaderProgram = glCreateProgram();
-	//glAttachShader(shaderProgram, vs);
-	//glAttachShader(shaderProgram, fs);
-	//glLinkProgram(shaderProgram);
-
-	//glUseProgram(shaderProgram);
-
-	///** Binding camera uniform */
-	//glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
-	//GLuint viewLoc = glGetUniformLocation(shaderProgram, "view");
-	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
-
-	//glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
-	//GLuint projLoc = glGetUniformLocation(shaderProgram, "projection");
-	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
-}
+//void Renderer::drawQuadSSBO() {
+//	/** Bind Vertex Shader */
+//	GLuint vs = 0;
+//	const std::filesystem::path vsSrc = "./assets/shaders/quadPVPVert.glsl";
+//	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
+//
+//	/** Bind Fragment Shader */
+//	GLuint fs = 0;
+//	const std::filesystem::path fsSrc = "./assets/shaders/quadPVPFrag.glsl";
+//	fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
+//
+//	/** Create shader program and attach VS and FS */
+//	GLuint shaderProgram = 0;
+//	shaderProgram = glCreateProgram();
+//	glAttachShader(shaderProgram, vs);
+//	glAttachShader(shaderProgram, fs);
+//	glLinkProgram(shaderProgram);
+//
+//	glUseProgram(shaderProgram);
+//
+//	/** Binding camera uniform */
+//	glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
+//	GLuint viewLoc = glGetUniformLocation(shaderProgram, "view");
+//	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
+//
+//	glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
+//	GLuint projLoc = glGetUniformLocation(shaderProgram, "projection");
+//	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
+//}
 
 void Renderer::drawTexturedQuad() {
 
