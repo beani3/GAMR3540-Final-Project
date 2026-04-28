@@ -38,11 +38,13 @@ void Application::init() {
  * loop exits and the application will stop running.
  */
 void Application::run() {
+
 	while (m_isRunning) {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
 		m_window.onUpdate();
+		m_prototype.onRender();
 	}
 	glfwTerminate();
 }

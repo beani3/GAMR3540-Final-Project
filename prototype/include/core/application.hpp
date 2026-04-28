@@ -1,5 +1,6 @@
 #pragma once  
 #include "renderer2D.hpp"
+#include "prototype.hpp"
 
 /**
  * @file application.hpp
@@ -51,4 +52,5 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
+	Prototype m_prototype;
 };

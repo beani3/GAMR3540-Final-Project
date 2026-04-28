@@ -73,11 +73,8 @@ void Window::openWindow(WindowProperties& properties) {
  */
 void Window::onUpdate() {
 	float timestep = m_deltaTime;
-	Renderer renderer;
 	glfwPollEvents();
-
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
-
+	
 	glfwSwapBuffers(m_window.get());
 	tick();
 }

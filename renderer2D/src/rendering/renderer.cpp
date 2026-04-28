@@ -31,13 +31,9 @@ Renderer::Renderer() {
 	//	});
 	//}
 
-	//glCreateVertexArrays(1, &m_vaoID);
-	//glBindVertexArray(m_vaoID);
-
 	m_cpuVertBuffer.resize(s_vertexCapacity);
 	glCreateBuffers(1, &m_vertSsboID);
 	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
-
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
 	/************************************
@@ -51,16 +47,16 @@ Renderer::Renderer() {
 		.channels = 4
 	};
 
-	m_textureHandles.resize(s_textureCapacity);
-
 	m_defaultTexture = loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
 	m_defaultTextureHandle = getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 	m_textureHandles[0] = (m_defaultTextureHandle); //!< Store texture handle for later use (not used in shader yet)
 
+	m_textureHandles.resize(s_textureCapacity);
 	glCreateBuffers(1, &m_texSsboID);
 	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID);
 
+	/** Bind Vertex Shader */
 	GLuint vs = 0;
 	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";
 	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
@@ -83,7 +79,7 @@ Renderer::~Renderer() {
 	
 }
 
-void Renderer::onRender(Scene& scene) {
+void Renderer::render(Scene& scene) {
 	
 	begin();
 	
@@ -118,7 +114,7 @@ void Renderer::begin() {
 	GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
 
-	glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
+	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear color to a dark blue shade
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 }
@@ -128,8 +124,10 @@ void Renderer::end() {
 }
 
 void Renderer::flush() {
-	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data()); //!< Update vertex data in SSBO
-	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data()); //!< Update texture handle data in SSBO
+
+	/** Update SSBOs with current CPU-side buffers */ 
+	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data()); //!< Update vertex data in SSBO with current CPU-side vertex buffer
+	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data()); //!< Update texture handle data in SSBO with current CPU-side texture handle buffer
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);

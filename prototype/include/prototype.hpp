@@ -6,8 +6,8 @@ class Prototype {
 public:
 	Prototype();
 	~Prototype() = default;
-private:
 	void onRender();
+private:
 	void onUpdate();
 	void generateLevel();
 	void tick();

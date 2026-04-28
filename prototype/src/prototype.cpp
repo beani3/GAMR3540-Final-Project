@@ -5,15 +5,13 @@
 
 Prototype::Prototype() {
 	generateLevel();
-	onRender();
 }
 
 void Prototype::onRender() {
-	m_renderer.onRender(m_scene);
+	m_renderer.render(m_scene);
 }
 
 void Prototype::onUpdate() {
-	
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
@@ -32,10 +30,6 @@ void Prototype::generateLevel() {
 		glm::vec2(-0.25f, 0.3f),	//!< Top-left
 		glm::vec2(0.25f, 0.3f)		//!< Top-right
 	};
-
-	GLuint quadVao; //!< Create VAO
-	glCreateVertexArrays(1, &quadVao);
-	glBindVertexArray(quadVao);
 
 	TextureDescription quadTexDesc = {
 		.src = "./assets/textures/missing_texture.png",
