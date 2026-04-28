@@ -1,6 +1,5 @@
 #pragma once
 #include "windows/window.hpp"
-#include "rendering/renderer.hpp"
 #include <iostream>
 
 /**
@@ -52,7 +51,7 @@ void Window::openWindow(WindowProperties& properties) {
 
 	glfwSwapInterval(0);
 
-	std::cout << "Version" << glGetString(GL_VERSION) << std::endl;
+	std::cout << "Version " << glGetString(GL_VERSION) << std::endl;
 
 	glfwSetWindowUserPointer(m_window.get(), static_cast<void*>(this));
 

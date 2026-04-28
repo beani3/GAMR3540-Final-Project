@@ -26,6 +26,7 @@ void Application::init() {
 	// Initialize window subsystem and open the window with configured properties
 	m_window.initWindow();
 	m_window.openWindow(winProp);
+
 	// Mark the application as running
 	m_isRunning = true;
 }
@@ -43,8 +44,10 @@ void Application::run() {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
+
 		m_window.onUpdate();
-		m_prototype.onRender();
+		// m_prototype.onRender();
 	}
 	glfwTerminate();
 }
+

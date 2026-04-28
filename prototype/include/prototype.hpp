@@ -12,8 +12,8 @@ private:
 	void generateLevel();
 	void tick();
 private:
-	Scene m_scene; //!< The scene containing all entities and components for the prototype
 	Renderer m_renderer; //!< The renderer responsible for drawing the scene
+	Scene m_scene; //!< The scene containing all entities and components for the prototype
 	/** Scene entities */
 	entt::entity m_camera{ entt::null }; //!< An entity representing the camera in the scene
 	entt::entity m_quad{ entt::null }; //!< An entity representing a quad in the scene

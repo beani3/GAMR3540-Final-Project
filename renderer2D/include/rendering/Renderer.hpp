@@ -39,7 +39,6 @@ private:
 	void flush();
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col);
 	void drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle);
-
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures

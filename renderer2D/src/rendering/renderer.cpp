@@ -31,10 +31,11 @@ Renderer::Renderer() {
 	//	});
 	//}
 
+	glCreateVertexArrays(1, &m_vaoID);
+
 	m_cpuVertBuffer.resize(s_vertexCapacity);
 	glCreateBuffers(1, &m_vertSsboID);
 	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
 	/************************************
 	 * Texture handle SSBO setup
@@ -47,14 +48,14 @@ Renderer::Renderer() {
 		.channels = 4
 	};
 
+	m_textureHandles.resize(s_textureCapacity);
+
 	m_defaultTexture = loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
 	m_defaultTextureHandle = getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 	m_textureHandles[0] = (m_defaultTextureHandle); //!< Store texture handle for later use (not used in shader yet)
 
-	m_textureHandles.resize(s_textureCapacity);
 	glCreateBuffers(1, &m_texSsboID);
 	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID);
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
@@ -125,15 +126,13 @@ void Renderer::end() {
 
 void Renderer::flush() {
 
-	/** Update SSBOs with current CPU-side buffers */ 
-	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data()); //!< Update vertex data in SSBO with current CPU-side vertex buffer
-	glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data()); //!< Update texture handle data in SSBO with current CPU-side texture handle buffer
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 
 	/** Bind VAO */
-	glCreateVertexArrays(1, &m_vaoID);
 	glBindVertexArray(m_vaoID);
 
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, m_cpuVertBuffer.size()); //!< Draw the quad using the vertex data from the SSBO
 }
 
 GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType)
