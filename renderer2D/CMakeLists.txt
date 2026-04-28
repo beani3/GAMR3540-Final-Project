@@ -6,7 +6,6 @@ set(RENDERER_NAME "renderer2D")
 
 # Library Files
 set (RENDERER_HEADER_FILES
-	"include/core/scene.hpp"
 	"include/components/renderComponent.hpp"
 	"include/components/transformComponent.hpp"
 	"include/rendering/renderer.hpp"

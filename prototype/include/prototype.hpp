@@ -1,7 +1,5 @@
 #pragma once
 #include <glm/glm.hpp>
-#include <entt/entt.hpp>
-#include <core/scene.hpp>
 #include <rendering/Renderer.hpp>
 
 class Prototype {

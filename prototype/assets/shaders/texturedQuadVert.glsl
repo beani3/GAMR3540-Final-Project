@@ -14,7 +14,7 @@ layout (std430, binding = 0) readonly buffer vertexSSBO {
 	Vertex vertices[];
 };
 
-layout (std140, binding = 1) uniform b_camera2D {
+layout (std140, binding = 0) uniform b_camera2D {
 	uniform mat4 view;
 	uniform mat4 projection;
 };
