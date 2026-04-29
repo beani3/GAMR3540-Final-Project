@@ -10,8 +10,9 @@ layout (std430, binding  = 1) readonly buffer handlesSSBO {
 
 in vec4 aCol;
 in vec2 aUV;
+flat in int fsInstance;
 
 void main() {
-	fragColor = texture(textureHandles[0], aUV);
+	fragColor = texture(textureHandles[fsInstance], aUV);
 	// fragColor = aCol;
 }

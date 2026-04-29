@@ -22,9 +22,13 @@ layout (std140, binding = 0) uniform b_camera2D {
 out vec2 aUV;
 out vec4 aCol;
 
+flat out int fsInstance; // Needed to select which texture 
+
 void main() {
-	aCol = vertices[gl_VertexID].colour;
 	vec2 pos = vertices[gl_VertexID].position;
-	aUV = vertices[gl_VertexID].uv;
 	gl_Position = vec4(pos, 1.0, 1.0);
+
+	aUV = vertices[gl_VertexID].uv;
+	aCol = vertices[gl_VertexID].colour;
+	fsInstance = gl_InstanceID;
 }
