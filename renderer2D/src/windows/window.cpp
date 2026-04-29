@@ -1,5 +1,6 @@
 #pragma once
 #include "windows/window.hpp"
+#include "rendering/renderer.hpp"
 #include <iostream>
 
 /**
@@ -74,6 +75,9 @@ void Window::onUpdate() {
 	float timestep = m_deltaTime;
 	glfwPollEvents();
 	
+	Renderer renderer;
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
+
 	glfwSwapBuffers(m_window.get());
 	tick();
 }

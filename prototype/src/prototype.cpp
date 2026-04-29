@@ -4,7 +4,7 @@
 #include <components/transformComponent.hpp>
 
 Prototype::Prototype() {
-	generateLevel();
+	// generateLevel();
 }
 
 void Prototype::onRender() {
