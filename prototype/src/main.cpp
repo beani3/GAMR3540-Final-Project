@@ -1,5 +1,6 @@
 #pragma once
 #include "core/application.hpp"
+#include "prototype.hpp"
 #include <filesystem>
 #include <fstream>
 
@@ -24,6 +25,10 @@ int main() {
 
 	Application app;
 	app.init();
+
+	Prototype prototype; //!< Create the prototype instance which sets up the scene and renderer
+	prototype.onRender();
+
 	app.run();
 	return 0;
 }

@@ -46,7 +46,6 @@ void Application::run() {
 		// Perform per-frame update (event polling, swap buffers, etc.)
 
 		m_window.onUpdate();
-		// m_prototype.onRender();
 	}
 	glfwTerminate();
 }
