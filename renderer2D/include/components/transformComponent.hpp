@@ -1,6 +1,5 @@
 #pragma once
 #include <glm/glm.hpp>
-#include <glm/ext/matrix_transform.hpp>
 
 struct TransformComponent {
 	glm::mat3 transform{ glm::mat3(1.f) }; //!< Overall transform
@@ -20,9 +19,21 @@ struct TransformComponent {
 	}
 
 	void recalc() {
-	/*	glm::mat4 t = glm::translate(glm::mat4(1.f), translation);
-		glm::mat4 r = glm::rotate(glm::mat3(1.f), glm::radians(rotation));
-		glm::mat4 s = glm::scale(glm::mat4(1.f), scale);
-		transform = t * r * s;*/
+		float rad = glm::radians(rotation); //!< Convert rotation from degrees to radians for glm functions
+
+		glm::mat3 t = glm::mat3(1.f); //!< Identity matrix for translation
+		t[2] = glm::vec3(translation, 1.f); //!< Set translation in the last column of the matrix
+
+		glm::mat3 r = glm::mat3(
+			cos(rad),	sin(rad),	0.f,
+			-sin(rad),	cos(rad),	0.f,
+			0.f,		0.f,		1.f
+		);
+
+		glm::mat3 s = glm::mat3(1.0f); //!< Identity matrix for scale
+		s[0][0] = scale.x;
+		s[1][1] = scale.y;
+
+		transform = t * r * s;
 	}
 };

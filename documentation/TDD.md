@@ -9,8 +9,8 @@
     - [Naming Rules](#naming-rules)
       - [Indentation](#indentation)
       - [Iterator Variables](#iterator-variables)
+      - [Static and Member Variables](#static-and-member-variables)
       - [Whitespace](#whitespace)
-      - [Comments](#comments)
     - [Variables](#variables)
     - [Conditionals](#conditionals)
     - [Classes and Structs](#classes-and-structs)
@@ -19,6 +19,13 @@
     - [Programmable Vertex Pulling and SSBOs](#programmable-vertex-pulling-and-ssbos)
     - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
+    - [Main](#main)
+    - [Window](#window)
+    - [Application](#application)
+    - [Prototype](#prototype)
+    - [Renderer](#renderer)
+    - [RenderComponent](#rendercomponent)
+    - [TransformComponent](#transformcomponent)
   - [Bibliography](#bibliography)
 ## Technical Goals
 *The technical goals are a list of objectives. They define what is expected to achieve in relation to the code, and renderer*
@@ -43,11 +50,17 @@ if (conditional) {
 }
 ```
 #### Iterator Variables
-- For iterative loops containing a number, use i. For nested loops, use j, and k.
+- For iterative loops containing a number, use ***i***. For nested loops, use ***j***, and ***k***.
 ```cpp
 for (int i = 0; i < num; i++) {
     //!< Do Something
 }
+```
+#### Static and Member Variables
+- Static variables should be prefixed with ***_s***, and member variables should be prefixed with ***_m***.
+```cpp
+float m_variable;
+static float s_variable;
 ```
 #### Whitespace
 - Use to improve readability. Add spaces betweem operators and operands, commas, and semicolons.
@@ -62,8 +75,7 @@ aFunction(param1, param2, param3)
 ```
 ```cpp
 for (int i = 0; i < num; i++)
-```
-#### Comments
+```#### Comments
 *Comments should follow [Doxygen Commenting syntax](#bibliography) [1]*
 - File names should be commented as such
 ```cpp
@@ -102,6 +114,7 @@ if (thing == true)
 ```
 ### Classes and Structs 
 *It is basically a convention of when to use classes and when structs and how to write the elements inside them.*
+- Class names should always be capitalised.
 - Use structs when class could be broken down to a data structure.
 ```cpp
 Class Something {
@@ -116,7 +129,7 @@ private:
     float privateVariable{ 0.f };
 }
 ```
-- Variables of classes and structs should be orgainised with contiguous memory in mind.
+- Variables of classes and structs should be orgainised with alignment in mind.
 ## External Libraries 
 This project uses the following external libraries:
 - [glm](#bibliography) [2]
@@ -130,6 +143,14 @@ This project uses the following external libraries:
 ### Programmable Vertex Pulling and SSBOs
 ### Bindless Textures
 ## Code Orgainisation Overview (UML)
+*The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code. Nevertheless, this guide will change as the project goes by and the game evolves, becoming more complex each time and being extended with more specified UML diagrams of the emergent code modules.*
+### Main
+### Window
+### Application
+### Prototype 
+### Renderer
+### RenderComponent
+### TransformComponent
 ## Bibliography
 *Citations are done using the APA 7 style.*
 - [1] Doxygen Manual: Documenting the code. (n.d.). Www.doxygen.nl. https://www.doxygen.nl/manual/docblocks.html

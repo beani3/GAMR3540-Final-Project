@@ -58,7 +58,7 @@ void Renderer::render(Scene& scene) {
 	
 	auto view = scene.view<RenderComponent>(); //!< Get all entities with a RenderComponent
 	view.each([&](auto& renderComp) {
-	
+
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
 			m_cpuVertBuffer.push_back({
