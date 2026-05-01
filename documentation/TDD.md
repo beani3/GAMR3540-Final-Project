@@ -144,7 +144,6 @@ This project uses the following external libraries:
 ### Bindless Textures
 ## Code Orgainisation Overview (UML)
 *The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code. Nevertheless, this guide will change as the project goes by and the game evolves, becoming more complex each time and being extended with more specified UML diagrams of the emergent code modules.*
-### Main
 ### Window
 ### Application
 ### Prototype 
