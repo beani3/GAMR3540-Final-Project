@@ -144,12 +144,8 @@ This project uses the following external libraries:
 ### Bindless Textures
 ## Code Orgainisation Overview (UML)
 *The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code. Nevertheless, this guide will change as the project goes by and the game evolves, becoming more complex each time and being extended with more specified UML diagrams of the emergent code modules.*
-### Window
-### Application
-### Prototype 
-### Renderer
-### RenderComponent
-### TransformComponent
+
+![Figure 1][UML.png]
 ## Bibliography
 *Citations are done using the APA 7 style.*
 - [1] Doxygen Manual: Documenting the code. (n.d.). Www.doxygen.nl. https://www.doxygen.nl/manual/docblocks.html
@@ -161,3 +157,5 @@ https://github.com/g-truc/glm.git
 - [6] skypjack. (2025, November 20). GitHub - skypjack/entt: Gaming meets modern C++ - a fast and reliable entity component system (ECS) and much more. GitHub. https://github.com/skypjack/entt.git
 - [7] nothings. (2025). GitHub - nothings/stb: stb single-file public domain libraries for C/C++. GitHub. https://github.com/nothings/stb.git
 - [8] ocornut. (2019, December 6). ocornut/imgui. GitHub. https://github.com/ocornut/imgui
+
+[UML.png]: UML.png

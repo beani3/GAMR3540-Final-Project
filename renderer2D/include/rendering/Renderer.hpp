@@ -50,15 +50,14 @@ private:
 		glm::vec2(0.25f, 0.3f)		//!< Top-right
 	};
 
-	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
-	static const size_t s_vertexCapacity{ 1024 * 4 }; //!< Limit to number of vertices per batch
-	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer
 
 	glm::vec4 m_defaultColour{ glm::vec4(1.0, 0.0, 0.0, 1.0) }; //!< Default colour for vertices
 	uint64_t m_defaultTextureHandle{ 0 }; //!< Default texture handle for vertices (0 indicates no texture)
+	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
+	static const size_t s_vertexCapacity{ 1024 * 4 }; //!< Limit to number of vertices per batch
+	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer
 	GLuint m_defaultTexture{ 0 }; //!< Default texture
 	GLuint m_shaderID{ 0 };
-	GLuint m_fboID{ 0 };
 	GLuint m_vertSsboID{ 0 };
 	GLuint m_texSsboID{ 0 };
 	GLuint m_uboID{ 0 };
