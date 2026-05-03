@@ -19,13 +19,6 @@
     - [Programmable Vertex Pulling and SSBOs](#programmable-vertex-pulling-and-ssbos)
     - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
-    - [Main](#main)
-    - [Window](#window)
-    - [Application](#application)
-    - [Prototype](#prototype)
-    - [Renderer](#renderer)
-    - [RenderComponent](#rendercomponent)
-    - [TransformComponent](#transformcomponent)
   - [Bibliography](#bibliography)
 ## Technical Goals
 *The technical goals are a list of objectives. They define what is expected to achieve in relation to the code, and renderer*
@@ -75,7 +68,8 @@ aFunction(param1, param2, param3)
 ```
 ```cpp
 for (int i = 0; i < num; i++)
-```#### Comments
+```
+#### Comments
 *Comments should follow [Doxygen Commenting syntax](#bibliography) [1]*
 - File names should be commented as such
 ```cpp
