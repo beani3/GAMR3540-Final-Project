@@ -52,4 +52,7 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
+
+
+	Prototype* prototype; //!< Create the prototype instance which sets up the scene and renderer
 };

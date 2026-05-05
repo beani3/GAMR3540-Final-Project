@@ -56,8 +56,8 @@ void Renderer::render(Scene& scene) {
 	
 	begin();
 	
-	auto view = scene.view<RenderComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp) {
+	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
@@ -79,6 +79,9 @@ void Renderer::render(Scene& scene) {
 }
 
 void Renderer::begin() {
+
+	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
+	m_textureHandles.clear(); //!< Clear texture handles for new frame
 
 	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear color to a dark blue shade
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
@@ -105,7 +108,8 @@ void Renderer::flush() {
 	glCreateVertexArrays(1, &m_vaoID);
 	glBindVertexArray(m_vaoID);
 
-	glDrawArrays(GL_TRIANGLE_STRIP, 0, m_cpuVertBuffer.size()); //!< Draw the quad using the vertex data from the SSBO
+	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
+	//glDrawArrays(GL_TRIANGLE_STRIP, 0, m_cpuVertBuffer.size()); //!< Draw the quad using the vertex data from the SSBO
 	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
 }
 

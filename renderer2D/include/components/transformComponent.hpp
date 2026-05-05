@@ -19,20 +19,23 @@ struct TransformComponent {
 	}
 
 	void recalc() {
-		float rad = glm::radians(rotation); //!< Convert rotation from degrees to radians for glm functions
+		glm::mat3 t = {
+			1.f, 0.f, translation.x,
+			0.f, 1.f, translation.y,
+			0.f, 0.f, 1.f
+		};
 
-		glm::mat3 t = glm::mat3(1.f); //!< Identity matrix for translation
-		t[2] = glm::vec3(translation, 1.f); //!< Set translation in the last column of the matrix
+		glm::mat3 r = {
+			cos(glm::radians(rotation)),	-sin(glm::radians(rotation)),	0.f,
+			sin(glm::radians(rotation)),	cos(glm::radians(rotation)),	0.f,
+			0.f,							0.f,							1.f
+		};
 
-		glm::mat3 r = glm::mat3(
-			cos(rad),	sin(rad),	0.f,
-			-sin(rad),	cos(rad),	0.f,
+		glm::mat3 s = {
+			scale.x,	0.f,		0.f,
+			0.f,		scale.y,	0.f,
 			0.f,		0.f,		1.f
-		);
-
-		glm::mat3 s = glm::mat3(1.0f); //!< Identity matrix for scale
-		s[0][0] = scale.x;
-		s[1][1] = scale.y;
+		};
 
 		transform = t * r * s;
 	}

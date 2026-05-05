@@ -29,6 +29,8 @@ void Application::init() {
 
 	// Mark the application as running
 	m_isRunning = true;
+
+	prototype = new Prototype;
 }
 
 /**
@@ -45,6 +47,8 @@ void Application::run() {
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
 
+
+		prototype->onRender();
 		m_window.onUpdate();
 	}
 	glfwTerminate();

@@ -26,8 +26,6 @@ int main() {
 	Application app;
 	app.init();
 
-	Prototype prototype; //!< Create the prototype instance which sets up the scene and renderer
-	prototype.onRender();
 
 	app.run();
 	return 0;
