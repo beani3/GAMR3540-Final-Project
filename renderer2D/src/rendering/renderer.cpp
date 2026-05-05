@@ -7,27 +7,27 @@
 #include <fstream>
 #include <glm/ext/matrix_clip_space.hpp>
 #include "stbImage/stb_image.h"
+#include <iostream>
 
 Renderer::Renderer() {
+	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear color to a dark blue shade
+
+	/** Bind VAO */
+	glCreateVertexArrays(1, &m_vaoID);
+	glBindVertexArray(m_vaoID);
 
 	/** Vertex data SSBO setup */
-	m_cpuVertBuffer.resize(s_vertexCapacity);
+	m_cpuVertBuffer.reserve(s_vertexCapacity);
 	glCreateBuffers(1, &m_vertSsboID);
+	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
-	/** Texture handle SSBO setup */
-	TextureDescription quadTexDesc = {
-		.src = "./assets/textures/missing_texture.png",
-		.width = 512,
-		.height = 512,
-		.channels = 4
-	};
-
-	m_textureHandles.resize(s_textureCapacity);
+	m_textureHandles.reserve(s_textureCapacity);
 	glCreateBuffers(1, &m_texSsboID);
+	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 
-	m_defaultTexture = loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
-	m_defaultTextureHandle = getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
-	m_textureHandles[0] = (m_defaultTextureHandle); //!< Store texture handle for later use (not used in shader yet)
+	//m_textureHandles.push_back (m_defaultTextureHandle); //!< Store texture handle for later use (not used in shader yet)
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
@@ -44,6 +44,20 @@ Renderer::Renderer() {
 	glAttachShader(m_shaderID, vs);
 	glAttachShader(m_shaderID, fs);
 	glLinkProgram(m_shaderID);
+
+	GLint isLinked = 0;
+	glGetProgramiv(m_shaderID, GL_LINK_STATUS, (int*)&isLinked);
+	if (isLinked == GL_FALSE)
+	{
+		GLint maxLength = 0;
+		glGetProgramiv(m_shaderID, GL_INFO_LOG_LENGTH, &maxLength);
+
+		std::vector<GLchar> infoLog(maxLength);
+		glGetProgramInfoLog(m_shaderID, maxLength, &maxLength, &infoLog[0]);
+		std::cout << "Shader linking error: {0} " << std::string(infoLog.begin(), infoLog.end()) << std::endl;
+
+		glDeleteShader(m_shaderID);
+	}
 
 	glUseProgram(m_shaderID);
 }
@@ -83,29 +97,28 @@ void Renderer::begin() {
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
 	m_textureHandles.clear(); //!< Clear texture handles for new frame
 
-	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear color to a dark blue shade
+
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
-	glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
-	GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
+	//glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
+	//GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
+	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
 
-	glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
-	GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
+	//glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
+	//GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
+	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
 }
 
 void Renderer::flush() {
 
-	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
+	glNamedBufferSubData(m_vertSsboID, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data());
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
-	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), GL_DYNAMIC_STORAGE_BIT);
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
+	//glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), GL_DYNAMIC_DRAW);
+	//glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 
 	/** Bind VAO */
-	glCreateVertexArrays(1, &m_vaoID);
 	glBindVertexArray(m_vaoID);
 
 	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
@@ -135,6 +148,20 @@ GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& sr
 
 	glShaderSource(shaderObj, 1, &source, 0);
 	glCompileShader(shaderObj);
+
+	GLint isCompiled = 0;
+	glGetShaderiv(shaderObj, GL_COMPILE_STATUS, &isCompiled);
+	if (isCompiled == GL_FALSE)
+	{
+		GLint maxLength = 0;
+		glGetShaderiv(shaderObj, GL_INFO_LOG_LENGTH, &maxLength);
+
+		std::vector<GLchar> infoLog(maxLength);
+		glGetShaderInfoLog(shaderObj, maxLength, &maxLength, &infoLog[0]);
+		std::cout << "Shader compile error: {0}" << std::string(infoLog.begin(), infoLog.end()) << std::endl;
+
+		glDeleteShader(shaderObj);
+	}
 
 	return shaderObj;
 }

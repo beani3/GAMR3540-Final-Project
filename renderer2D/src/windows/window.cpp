@@ -61,7 +61,11 @@ void Window::openWindow(WindowProperties& properties) {
 			const GLchar* msg,
 			const void* userParam)
 		{
-			std::cout << "GL ERROR\n" << msg << std::endl;
+			if (severity == GL_DEBUG_SEVERITY_LOW || severity == GL_DEBUG_SEVERITY_MEDIUM || severity == GL_DEBUG_SEVERITY_HIGH) {
+				std::cout << "GL ERROR\n" << msg << std::endl;
+				std::cout << "src " << source << std::endl;
+				std::cout << "id " << id << std::endl;
+			}
 		}
 		, nullptr
 	);

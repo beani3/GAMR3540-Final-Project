@@ -1,6 +1,6 @@
 #version 460 core
 
-//extension GL_ARB_bindless_texture : require
+//#extension GL_ARB_bindless_texture : require
 
 // Struct for Vertex GPU-side
 struct Vertex {
@@ -25,10 +25,10 @@ out vec4 aCol;
 //flat out int fsInstance; // Needed to select which texture 
 
 void main() {
-	vec2 pos = vertices[gl_InstanceID].position;
+	vec2 pos = vertices[gl_VertexID].position;
 	gl_Position = vec4(pos, 1.0, 1.0);
 
-	aUV = vertices[gl_InstanceID].uv;
-	aCol = vertices[gl_InstanceID].colour;
+	aUV = vertices[gl_VertexID].uv;
+	aCol = vertices[gl_VertexID].colour;
 	//fsInstance = gl_InstanceID;
 }
