@@ -20,9 +20,9 @@ struct TransformComponent {
 
 	void recalc() {
 		glm::mat3 t = {
-			1.f, 0.f, translation.x,
-			0.f, 1.f, translation.y,
-			0.f, 0.f, 1.f
+			1.f,			0.f,			0.f,
+			0.f,			1.f,			0.f,
+			translation.x,	translation.y,	1.f
 		};
 
 		glm::mat3 r = {

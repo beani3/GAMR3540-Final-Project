@@ -11,11 +11,14 @@
       - [Iterator Variables](#iterator-variables)
       - [Static and Member Variables](#static-and-member-variables)
       - [Whitespace](#whitespace)
+      - [Comments](#comments)
     - [Variables](#variables)
     - [Conditionals](#conditionals)
     - [Classes and Structs](#classes-and-structs)
   - [External Libraries](#external-libraries)
   - [How Data Flows](#how-data-flows)
+    - [CPU-Side](#cpu-side)
+    - [GPU-Side](#gpu-side)
     - [Programmable Vertex Pulling and SSBOs](#programmable-vertex-pulling-and-ssbos)
     - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
@@ -134,6 +137,19 @@ This project uses the following external libraries:
 - [STB](#bibliography) [7]
 - [ImGui](#bibliography) [8]
 ## How Data Flows
+### CPU-Side
+- Accumilate all data from scene
+  - Vertex data 
+  - Texture handle data
+- Send data to GPU
+- Issue instanced draw call
+- If either SSBO is at capacity, issue instanced draw call
+  
+### GPU-Side 
+- Vertex shader
+  - Pulls through per vertex data using PVP per instance
+- Fragment shader
+  - Colours fragment
 ### Programmable Vertex Pulling and SSBOs
 ### Bindless Textures
 ## Code Orgainisation Overview (UML)

@@ -26,8 +26,7 @@ Renderer::Renderer() {
 	glCreateBuffers(1, &m_texSsboID);
 	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
-
-	m_textureHandles.push_back (m_defaultTextureHandle); //!< Store texture handle for later use (not used in shader yet)
+	m_textureHandles.push_back(m_defaultTextureHandle); //!< Ensure default texture handle is at index 0 of the texture handle buffer
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
@@ -81,8 +80,9 @@ void Renderer::render(Scene& scene) {
 				.uv = renderComp.uvs[i],
 			});
 		}
-		
+
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use (not used in shader yet)
+		
 
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
