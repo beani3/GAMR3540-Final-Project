@@ -101,7 +101,7 @@ void Renderer::flush() {
 	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
-	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
+	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 
 	/** Bind VAO */
@@ -109,6 +109,7 @@ void Renderer::flush() {
 	glBindVertexArray(m_vaoID);
 
 	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
+	//glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 1, 8); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
 	//glDrawArrays(GL_TRIANGLE_STRIP, 0, m_cpuVertBuffer.size()); //!< Draw the quad using the vertex data from the SSBO
 	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
 }

@@ -50,6 +50,22 @@ void Window::openWindow(WindowProperties& properties) {
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 		throw std::runtime_error("Failed to initialize GLAD");
 
+	glEnable(GL_DEBUG_OUTPUT);
+	glDebugMessageCallback(
+		[](
+			GLenum source,
+			GLenum type,
+			GLuint id,
+			GLenum severity,
+			GLsizei length,
+			const GLchar* msg,
+			const void* userParam)
+		{
+			std::cout << "GL ERROR\n" << msg << std::endl;
+		}
+		, nullptr
+	);
+
 	glfwSwapInterval(0);
 
 	std::cout << "Version " << glGetString(GL_VERSION) << std::endl;
