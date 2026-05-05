@@ -38,9 +38,8 @@ void Prototype::generateLevel() {
 		.channels = 4
 	};
 
-	//GLuint quadTexture = 0;
-	//m_renderer.loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
-	//GLuint quadHandle = m_renderer.getHandle(quadTexture); //!< Get texture handle for bindless textures (not used in shader yet)
+	GLuint quadTexture = m_renderer.loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
+	GLuint quadHandle = m_renderer.getHandle(quadTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 
 	m_quad = m_scene.create();
 	m_quad2 = m_scene.create();
@@ -60,7 +59,7 @@ void Prototype::generateLevel() {
 			renderComp.uvs[2] = quadUV[2];
 			renderComp.uvs[3] = quadUV[3];
 
-			renderComp.textureHandle = 0;// quadHandle;
+			renderComp.textureHandle = quadHandle;
 
 			auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
@@ -88,7 +87,7 @@ void Prototype::generateLevel() {
 		renderComp.uvs[3] = quadUV[3];
 
 
-		renderComp.textureHandle = 0;// quadHandle;
+		renderComp.textureHandle = quadHandle;
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
