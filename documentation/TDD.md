@@ -33,7 +33,8 @@
 - CPU vertex buffer and handle buffer could become full.
 - Performance may be negatively impacted by lots of entities on the screen.
 ## Code Style Guidelines
-*Being one of the most important of the TDD, in this section are described the code conventions that will be applied during the development of the whole project, in order to have an organized and homogeneous code. The thoroughness of the code style guidelines depends on the programmer and their objectives.*
+*Being one of the most important of the TDD, in this section are described the code conventions that will be applied during the development of the whole project, in order to have an organized and homogeneous code. The thoroughness of the code style guidelines depends on the programmer and their objectives.*<br>
+Code Style Guidelines constructed to be in line with [C++ Core Guidelines](#bibliography) [1]
 ### Naming Rules
 *Explains in which language the code must be, how variables and functions must be named, the use of signs like parentheses and whitespaces or the need of using comments.*
 - Code written in C++.
@@ -50,6 +51,12 @@ if (conditional) {
 ```cpp
 for (int i = 0; i < num; i++) {
     //!< Do Something
+}
+```
+- Foreach loops will be favoured where applicable
+```cpp
+for (thing : things) {
+  //!< Do Something
 }
 ```
 #### Static and Member Variables
@@ -73,7 +80,7 @@ aFunction(param1, param2, param3)
 for (int i = 0; i < num; i++)
 ```
 #### Comments
-*Comments should follow [Doxygen Commenting syntax](#bibliography) [1]*
+*Comments should follow [Doxygen Commenting syntax](#bibliography) [2]*
 - File names should be commented as such
 ```cpp
 /** @file file.cpp */
@@ -129,15 +136,48 @@ private:
 - Variables of classes and structs should be orgainised with alignment in mind.
 ## External Libraries 
 This project uses the following external libraries:
-- [glm](#bibliography) [2]
-- [glfw](#bibliography) [3]
-- [GLAD](#bibliography) [4]
-- [tracy](#bibliography) [5]
-- [ENTT](#bibliography) [6]
-- [STB](#bibliography) [7]
-- [ImGui](#bibliography) [8]
+- [glm](#bibliography) [3]
+- [glfw](#bibliography) [4]
+- [GLAD](#bibliography) [5]
+- [tracy](#bibliography) [6]
+- [ENTT](#bibliography) [7]
+- [STB](#bibliography) [8]
+- [ImGui](#bibliography) [9]
 ## How Data Flows
 ### CPU-Side
+Before accumilating data from the scene, space is reserved in the CPU-side vertex and texture handle buffers and empty SSBOs are created. 
+```cpp
+/** Vertex data SSBO setup */
+m_cpuVertBuffer.reserve(s_vertexCapacity);
+glCreateBuffers(1, &m_vertSsboID);
+glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
+```
+```cpp
+m_textureHandles.reserve(s_textureCapacity);
+glCreateBuffers(1, &m_texSsboID);
+glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
+```
+Below is a representation of what the buffers would look like: 
+| | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| --- | --- | --- | --- |
+| **0** | *empty* | *empty* | *empty* |
+| **1** | *empty* | *empty* | *empty* |
+| **2** | *empty* | *empty* | *empty* |
+| **3** | *empty* | *empty* | *empty* |
+| **...** | *empty* | *empty* | *empty* |
+| **8192** | *empty* | *empty* | *empty* |
+
+| | Texture Handle [64 bytes] | 
+| --- | --- |
+| **0** | *empty* | 
+| **1** | *empty* | 
+| **2** | *empty* | 
+| **3** | *empty* |
+| **...** | *empty* |
+| **4096** | *empty* |
+
 - Accumilate all data from scene
   - Vertex data 
   - Texture handle data
@@ -156,16 +196,21 @@ This project uses the following external libraries:
 *The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code. Nevertheless, this guide will change as the project goes by and the game evolves, becoming more complex each time and being extended with more specified UML diagrams of the emergent code modules.*
 
 ![Figure 1][UML.png]
+- UML diagram was created using [draw.io](#bibliography) [10]
+- [Guide used to create UML](#bibliography) [11]
 ## Bibliography
 *Citations are done using the APA 7 style.*
-- [1] Doxygen Manual: Documenting the code. (n.d.). Www.doxygen.nl. https://www.doxygen.nl/manual/docblocks.html
-- [2] g-truc. (2025). GitHub - g-truc/glm: OpenGL Mathematics (GLM). GitHub.
+- [1] C++ Core Guidelines. (n.d.). Isocpp.github.io. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
+- [2] Doxygen Manual: Documenting the code. (n.d.). Www.doxygen.nl. https://www.doxygen.nl/manual/docblocks.html
+- [3] g-truc. (2025). GitHub - g-truc/glm: OpenGL Mathematics (GLM). GitHub.
 https://github.com/g-truc/glm.git
-- [3] glfw. (2024, February 23). GitHub - glfw/glfw: A multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input. GitHub. https://github.com/glfw/glfw.git
-- [4] SimonCouplandDMU. (2025, April 4). GitHub - SimonCouplandDMU/DMUGlad: Glad for use in DMU C++ modules. GitHub. https://github.com/SimonCouplandDMU/DMUGlad.git
-- [5] wolfpld. (2025, December 11). GitHub - wolfpld/tracy: Frame profiler. GitHub. https://github.com/wolfpld/tracy.git
-- [6] skypjack. (2025, November 20). GitHub - skypjack/entt: Gaming meets modern C++ - a fast and reliable entity component system (ECS) and much more. GitHub. https://github.com/skypjack/entt.git
-- [7] nothings. (2025). GitHub - nothings/stb: stb single-file public domain libraries for C/C++. GitHub. https://github.com/nothings/stb.git
-- [8] ocornut. (2019, December 6). ocornut/imgui. GitHub. https://github.com/ocornut/imgui
+- [4] glfw. (2024, February 23). GitHub - glfw/glfw: A multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input. GitHub. https://github.com/glfw/glfw.git
+- [5] SimonCouplandDMU. (2025, April 4). GitHub - SimonCouplandDMU/DMUGlad: Glad for use in DMU C++ modules. GitHub. https://github.com/SimonCouplandDMU/DMUGlad.git
+- [6] wolfpld. (2025, December 11). GitHub - wolfpld/tracy: Frame profiler. GitHub. https://github.com/wolfpld/tracy.git
+- [7] skypjack. (2025, November 20). GitHub - skypjack/entt: Gaming meets modern C++ - a fast and reliable entity component system (ECS) and much more. GitHub. https://github.com/skypjack/entt.git
+- [8] nothings. (2025). GitHub - nothings/stb: stb single-file public domain libraries for C/C++. GitHub. https://github.com/nothings/stb.git
+- [9] ocornut. (2019, December 6). ocornut/imgui. GitHub. https://github.com/ocornut/imgui
+- [10] draw.io. (2025). Flowchart Maker & Online Diagram Software. App.diagrams.net. https://app.diagrams.net/
+- [11] Visual Paradigm. (2024). UML Class Diagram Tutorial. Visual-Paradigm.com. https://www.visual-paradigm.com/guide/uml-unified-modeling-language/uml-class-diagram-tutorial/
 
 [UML.png]: UML.png
