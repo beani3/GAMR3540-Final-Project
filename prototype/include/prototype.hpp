@@ -18,6 +18,7 @@ private:
 	entt::entity m_camera{ entt::null }; //!< An entity representing the camera in the scene
 	entt::entity m_quad{ entt::null }; //!< An entity representing a quad in the scene
 	entt::entity m_quad2{ entt::null }; //!< An entity representing a quad in the scene
+	size_t m_quadCount{ 0 }; //!< The number of quads in the scene
 	float m_deltaTime{ 0.f };
 	float m_currentFrame{ 0.f };
 	float m_lastFrame{ 0.f };

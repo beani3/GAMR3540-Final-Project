@@ -5,8 +5,8 @@
 // Struct for Vertex GPU-side
 struct Vertex {
 	vec4 colour;
-	vec2 position;
-	vec2 uv;
+	float position[2];
+	float uv[2];
 };
 
 // Buffers
@@ -24,11 +24,20 @@ out vec4 aCol;
 
 flat out int fsInstance; // Needed to select which texture 
 
+vec2 getPosition(int idx) {
+	return vec2(vertices[idx].position[0], vertices[idx].position[1]);
+}
+
+vec2 getUV(int idx) {
+	return vec2(vertices[idx].uv[0], vertices[idx].uv[1]);
+}
+
 void main() {
-	vec2 pos = vertices[gl_VertexID].position;
+	int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
+	vec2 pos = getPosition(idx);
 	gl_Position = vec4(pos, 1.0, 1.0);
 
-	aUV = vertices[gl_VertexID].uv;
+	aUV = getUV(idx);
 	aCol = vertices[gl_VertexID].colour;
 	fsInstance = gl_InstanceID;
 }

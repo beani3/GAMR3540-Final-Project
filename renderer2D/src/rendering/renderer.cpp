@@ -75,15 +75,14 @@ void Renderer::render(Scene& scene) {
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
 			m_cpuVertBuffer.push_back({
-				.colour = renderComp.colour,
+				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
 				.position = renderComp.vertices[i],
 				.uv = renderComp.uvs[i],
-			});
+				});
 		}
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use (not used in shader yet)
 		
-
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
 		}
@@ -194,14 +193,4 @@ GLuint64 Renderer::getHandle(GLuint texture) {
 	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
 	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
 	return handle;
-}
-
-/** Overloaded drawQuad function that takes in vertex attributes directly */ 
-void Renderer::drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col) {
-
-}
-
-/** Overloaded drawQuad function that takes in vertex attributes directly, with an additional texture handle parameter */ 
-void Renderer::drawQuad(glm::vec2 pos, glm::vec2 uv, glm::vec4 col, uint64_t texHandle) {
-
 }

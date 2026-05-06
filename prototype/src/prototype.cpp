@@ -46,17 +46,21 @@ void Prototype::generateLevel() {
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
 
 		renderComp.vertices[0] = quadVertices[0];
+		renderComp.vertices[0].x -= 0.5f;
 		renderComp.vertices[1] = quadVertices[1];
+		renderComp.vertices[1].x -= 0.5f;
 		renderComp.vertices[2] = quadVertices[2];
+		renderComp.vertices[2].x -= 0.5f;
 		renderComp.vertices[3] = quadVertices[3];
-		
+		renderComp.vertices[3].x -= 0.5f;
+
 		renderComp.uvs[0] = quadUV[0];
 		renderComp.uvs[1] = quadUV[1];
 		renderComp.uvs[2] = quadUV[2];
 		renderComp.uvs[3] = quadUV[3];
 
-		renderComp.textureHandle = quadHandle;
-
+		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
+		
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
 		transformComp.translation = glm::vec2(5.f, 5.f);
@@ -69,23 +73,26 @@ void Prototype::generateLevel() {
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
 
 		renderComp.vertices[0] = quadVertices[0];
+		renderComp.vertices[0].x += 0.5f;
 		renderComp.vertices[1] = quadVertices[1];
+		renderComp.vertices[1].x += 0.5f;
 		renderComp.vertices[2] = quadVertices[2];
+		renderComp.vertices[2].x += 0.5f;
 		renderComp.vertices[3] = quadVertices[3];
+		renderComp.vertices[3].x += 0.5f;
 
 		renderComp.uvs[0] = quadUV[0];
 		renderComp.uvs[1] = quadUV[1];
 		renderComp.uvs[2] = quadUV[2];
 		renderComp.uvs[3] = quadUV[3];
 
-		renderComp.textureHandle = quadHandle;
+		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
-		transformComp.translation = glm::vec2(-5.f);
+		transformComp.translation = glm::vec2(5.f, 5.f);
 		transformComp.rotation = 45.f;
-		transformComp.scale = glm::vec2(1.f);
-		transformComp.recalc();
+		transformComp.scale = glm::vec2(2.f, 2.f);
 	}
 }
 
