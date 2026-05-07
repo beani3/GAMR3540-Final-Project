@@ -21,8 +21,9 @@
     - [GPU-Side](#gpu-side)
       - [Vertex Shader](#vertex-shader)
       - [Fragment Shader](#fragment-shader)
-    - [Programmable Vertex Pulling](#programmable-vertex-pulling)
-    - [Bindless Textures](#bindless-textures)
+    - [Programmable Vertex Pulling and Bindless Textures](#programmable-vertex-pulling-and-bindless-textures)
+      - [Programmable Vertex Pulling](#programmable-vertex-pulling)
+      - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
   - [Bibliography](#bibliography)
 ## Technical Goals
@@ -55,7 +56,7 @@ for (int i = 0; i < num; i++) {
     //!< Do Something
 }
 ```
-- Foreach loops will be favoured where applicable
+- Foreach loops will be favoured where applicable.
 ```cpp
 for (thing : things) {
   //!< Do Something
@@ -267,8 +268,12 @@ int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
 | **...** | *empty* | *empty* | *empty* |
 | **8095** | *empty* | *empty* | *empty* |
 
-The UVs and Instance IDs are then passed to fragment shader for bindless textures.
-
+The colour, UVs, and Instance IDs are then passed to fragment shader for bindless textures.
+```glsl
+out vec2 aUV;
+out vec4 aCol;
+flat out int fsInstance; // Needed to select which texture 
+```
 #### Fragment Shader
 The populated texture handle SSBO looks as followed: <br><br>
 ***Texture Handle SSBO***
@@ -290,15 +295,32 @@ As I am using bindless textures, an extension needs to be included at the top of
 ```glsl
 #extension GL_ARB_bindless_texture : require
 ```
-With that all set up correctly, its a case of colouring the fragments based on the texture that is passed in.<br>
-***NOTE: I have a default white texture that enables coloured quads as the texture is simply multiplied by a colour. This also enables me to tint textures if that were something I wanted***<br><br>
-The coloured fragments are then rendererd to the screen.
-- Vertex shader
-  - Pulls through per vertex data using PVP per instance
-- Fragment shader
-  - Colours fragment
-### Programmable Vertex Pulling
-### Bindless Textures
+***NOTE: I have a default white texture that enables coloured quads as the texture is simply multiplied by a colour. This also enables me to tint textures if that were something I wanted.***<br><br>
+With that all set up correctly, its a case of colouring the fragments based on the texture and/or colour that is passed in. The coloured fragments are then rendererd to the screen.
+### Programmable Vertex Pulling and Bindless Textures
+*Programmable Vertex Pulling and Bindless Textures have their benefits and drawbacks over their alternatives.  This section goes through my reasoning for choosing them*
+#### Programmable Vertex Pulling
+The alternative to using programmable vertex pulling as SSBOs is to use VBOs. Both have their use cases but I found SSBOs more versatile and better suited for my use case. Specifically for a 2D renderer, using SSBOs and PVP made more sense for the following reasons:
+| Feature | VAO/VBO | SSBO (Programmable Vertex Pulling) |
+| --- | --- | --- |
+| *Flexability* | Low - Strict layout | High - Custom struct handling |
+| *Setup* | VAO/VBO management | Low (Buffer Binding) |
+| *Memory* | Higher - Stores every vertex | Lower - Stores minimal data, calculates rest |
+| *Performance* | High (Dedicated Hardware) | High (Modern GPUs) |
+| *Best For* | Thousands of simple, static, <br>or dynamic sprites | Large-scale 2D, dense tilemaps, particles, <br>and post-processing |
+
+- Can pack any data  structure into an SSBO and manually unpack it in GLSL.
+- Enabes storing data per instance rather than per vertex using ***gl_InstanceID*** and ***gl_VertexID***.
+- Batch rendering easier and more performant.
+
+Though I consider it the better option, it does come with its down sides:
+- SSBOs were introduced in GLSL Version #430 meaning more modern hardware is required to make use of it.
+- Can be sometimes slower on older hardware or specific vendors.
+#### Bindless Textures
+Using bindless textures as oppose to using texture slots enables me to have as close to as many textures as I'd like as possible and means I don't have to manage texture slots in the instance I go above the default 32 slots. Given I will be working with tilemaps and spritesheets, I view that as a neccessity as I'd very quicky fill up the 32 texture slots. However, bindless textures aren't without their downsides:
+- Unable to debug renderer with applications such as RenderDoc as bindless textures are not supported.
+- Bindless textures have to be enabled via an extension in GLSL meaning they are not natively supported.
+- Following on from the previous point, bindless textures may not be supported by specific vendors.
 ## Code Orgainisation Overview (UML)
 *The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code.*
 

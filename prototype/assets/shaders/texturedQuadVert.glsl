@@ -21,7 +21,6 @@ layout (std140, binding = 0) uniform b_camera2D {
 
 out vec2 aUV;
 out vec4 aCol;
-
 flat out int fsInstance; // Needed to select which texture 
 
 vec2 getPosition(int idx) {
