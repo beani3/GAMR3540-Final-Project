@@ -24,13 +24,6 @@ void Prototype::generateLevel() {
 		{0.25f, 0.3f}		//!< Top-right
 	};
 
-	glm::vec2 quadUV[] = {
-		{-0.25f, -0.3f},	//!< Bottom-left
-		{0.25f, -0.3f},		//!< Bottom-right
-		{-0.25f, 0.3f},		//!< Top-left
-		{0.25f, 0.3f}		//!< Top-right
-	};
-
 	TextureDescription quadTexDesc = {
 		.src = "./assets/textures/missing_texture.png",
 		.width = 512,
@@ -54,10 +47,10 @@ void Prototype::generateLevel() {
 		renderComp.vertices[3] = quadVertices[3];
 		renderComp.vertices[3].x -= 0.5f;
 
-		renderComp.uvs[0] = quadUV[0];
-		renderComp.uvs[1] = quadUV[1];
-		renderComp.uvs[2] = quadUV[2];
-		renderComp.uvs[3] = quadUV[3];
+		renderComp.uvs[0] = { 1.f, 1.f };
+		renderComp.uvs[1] = { 1.f, 0.f };
+		renderComp.uvs[2] = { 0.f, 1.f };
+		renderComp.uvs[3] = { 0.f, 0.f };
 
 		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
 		
@@ -81,10 +74,10 @@ void Prototype::generateLevel() {
 		renderComp.vertices[3] = quadVertices[3];
 		renderComp.vertices[3].x += 0.5f;
 
-		renderComp.uvs[0] = quadUV[0];
-		renderComp.uvs[1] = quadUV[1];
-		renderComp.uvs[2] = quadUV[2];
-		renderComp.uvs[3] = quadUV[3];
+		renderComp.uvs[0] = { 1.f, 1.f };
+		renderComp.uvs[1] = { 1.f, 0.f };
+		renderComp.uvs[2] = { 0.f, 1.f };
+		renderComp.uvs[3] = { 0.f, 0.f };
 
 		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
 
