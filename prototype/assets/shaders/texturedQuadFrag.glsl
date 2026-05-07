@@ -13,6 +13,5 @@ in vec2 aUV;
 flat in int fsInstance;
 
 void main() {
-	fragColor = texture(textureHandles[fsInstance], aUV);
-	// fragColor = aCol;
+	fragColor = aCol * texture(textureHandles[fsInstance], aUV);
 }

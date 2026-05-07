@@ -20,15 +20,17 @@ struct TransformComponent {
 
 	void recalc() {
 		glm::mat3 t = {
-			1.f,			0.f,			0.f,
-			0.f,			1.f,			0.f,
-			translation.x,	translation.y,	1.f
+			1.f,			0.f,			translation.x,
+			0.f,			1.f,			translation.y,
+			0.f,			0.f,			1.f
 		};
 
+		float a = glm::radians(rotation);
+
 		glm::mat3 r = {
-			cos(glm::radians(rotation)),	-sin(glm::radians(rotation)),	0.f,
-			sin(glm::radians(rotation)),	cos(glm::radians(rotation)),	0.f,
-			0.f,							0.f,							1.f
+			cos(a),		sin(a),		0.f,
+			-sin(a),	cos(a),		0.f,
+			0.f,		0.f,		1.f
 		};
 
 		glm::mat3 s = {

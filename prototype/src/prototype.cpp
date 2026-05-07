@@ -4,6 +4,17 @@
 #include <components/transformComponent.hpp>
 
 Prototype::Prototype() {
+
+	TextureDescription defaultTexDesc = {
+		.src = "./assets/textures/default_texture.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
+
+	m_defaultTexture = m_renderer.loadTexture(defaultTexDesc); //!< Load default texture to ensure m_defaultTextureHandle is valid for use in shader
+	m_defaultTextureHandle = m_renderer.getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
+
 	generateLevel();
 }
 
@@ -52,13 +63,16 @@ void Prototype::generateLevel() {
 		renderComp.uvs[2] = { 0.f, 1.f };
 		renderComp.uvs[3] = { 0.f, 0.f };
 
-		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
-		
-		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
+		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
-		transformComp.translation = glm::vec2(5.f, 5.f);
-		transformComp.rotation = 45.f;
-		transformComp.scale = glm::vec2(2.f, 2.f);	
+		renderComp.textureHandle = quadHandle; //!< Set default colour for the quad (not set up in shader yet)
+		
+		//auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
+
+		//transformComp.translation = glm::vec2(5.f, 5.f);
+		//transformComp.rotation = 45.f;
+		//transformComp.scale = glm::vec2(2.f, 2.f);	
+		//transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 
 	m_quad2 = m_scene.create();
@@ -79,13 +93,16 @@ void Prototype::generateLevel() {
 		renderComp.uvs[2] = { 0.f, 1.f };
 		renderComp.uvs[3] = { 0.f, 0.f };
 
-		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
+		renderComp.colour = glm::vec4(0.f, 1.f, 0.f, 1.f); //!< Set default colour for the quad (not set up in shader yet)
 
-		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
+		renderComp.textureHandle = m_defaultTextureHandle; //!< Set texture handle for the quad (not used in shader yet)
 
-		transformComp.translation = glm::vec2(5.f, 5.f);
-		transformComp.rotation = 45.f;
-		transformComp.scale = glm::vec2(2.f, 2.f);
+		//auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
+
+		//transformComp.translation = glm::vec2(5.f, 5.f);
+		//transformComp.rotation = 45.f;
+		//transformComp.scale = glm::vec2(2.f, 2.f);
+		//transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 }
 

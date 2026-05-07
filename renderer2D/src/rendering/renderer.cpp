@@ -22,6 +22,16 @@ Renderer::Renderer() {
 	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
+	TextureDescription defaultTexDesc = {
+		.src = "./assets/textures/default_texture.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
+
+	m_defaultTexture = loadTexture(defaultTexDesc); //!< Load default texture to ensure m_defaultTextureHandle is valid for use in shader
+	m_defaultTextureHandle = getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
+
 	m_textureHandles.reserve(s_textureCapacity);
 	glCreateBuffers(1, &m_texSsboID);
 	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
@@ -69,8 +79,8 @@ void Renderer::render(Scene& scene) {
 	
 	begin();
 	
-	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp, auto& transformComp) {
+	auto view = scene.view<RenderComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
@@ -78,7 +88,7 @@ void Renderer::render(Scene& scene) {
 				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
 				.position = renderComp.vertices[i],
 				.uv = renderComp.uvs[i],
-				});
+			});
 		}
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use (not used in shader yet)
@@ -86,6 +96,7 @@ void Renderer::render(Scene& scene) {
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
 		}
+
 	});
 
 	end();
@@ -95,7 +106,6 @@ void Renderer::begin() {
 
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
 	m_textureHandles.clear(); //!< Clear texture handles for new frame
-
 
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions

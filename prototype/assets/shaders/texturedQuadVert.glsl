@@ -38,6 +38,6 @@ void main() {
 	gl_Position = vec4(pos, 1.0, 1.0);
 
 	aUV = getUV(idx);
-	aCol = vertices[gl_VertexID].colour;
+	aCol = vertices[idx].colour;
 	fsInstance = gl_InstanceID;
 }
