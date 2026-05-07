@@ -192,7 +192,7 @@ glm::vec2 quadVertices[] = {
 	{0.25f, 0.3f}		//!< Top-right
 };
 ```
-| | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| idx | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
 | --- | --- | --- | --- |
 | **0** | m_defaultColour | quadVertices | { 1.f, 1.f }, { 1.f, 0.f }, { 0.f, 1.f }, { 0.f, 0.f } |
 | **1** | *empty* | *empty* | *empty* |
@@ -201,7 +201,7 @@ glm::vec2 quadVertices[] = {
 | **...** | *empty* | *empty* | *empty* |
 | **8191** | *empty* | *empty* | *empty* |
 
-| | Texture Handle [64 bytes] | 
+| idx | Texture Handle [64 bytes] | 
 | --- | --- |
 | **0** | quadHandle | 
 | **1** | *empty* | 
@@ -230,7 +230,69 @@ void Renderer::flush() {
 ```
 ### GPU-Side 
 #### Vertex Shader
+With the data now on the GPU, the vertex shader pulls through the per vertex data using programmable vertex pulling per instance. Much like on the CPU, the vertex data is stored in a struct. 
+```cpp
+// Struct for Vertex GPU-side
+struct Vertex {
+	vec4 colour;
+	float position[2];
+	float uv[2];
+};
+```
+Inside the Vertex shader are functions to construct the position and UV vectors that will then be accessed via an index.
+```cpp
+vec2 getPosition(int idx) {
+	return vec2(vertices[idx].position[0], vertices[idx].position[1]);
+}
+```
+```cpp
+vec2 getUV(int idx) {
+	return vec2(vertices[idx].uv[0], vertices[idx].uv[1]);
+}
+```
+```cpp
+int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
+```
+***Vertex SSBO***
+|idx | Colour | Position | UV  |
+| --- | --- | --- | --- |
+| **0** | {1.f, 1.f, 1.f, 1.f} | -0.25 | 1.0 |
+| **1** | *empty* | -0.3 | 1.0 |
+| **2** | *empty* | 0.25 | 1.0 |
+| **3** | *empty* | -0.3 | 0.0 |
+| **4** | *empty* | -0.25 | 0.0 |
+| **5** | *empty* | 0.3 | 1.0 |
+| **6** | *empty* | 0.25 | 0.0 |
+| **7** | *empty* | 0.3 | 0.0 |
+| **...** | *empty* | *empty* | *empty* |
+| **8095** | *empty* | *empty* | *empty* |
+
+The UVs and Instance IDs are then passed to fragment shader for bindless textures.
+
 #### Fragment Shader
+The populated texture handle SSBO looks as followed: <br><br>
+***Texture Handle SSBO***
+| idx | TexHandle |
+| --- | --- |
+| **0** | 0 |
+| **1** | 64 |
+| **2** | *empty* |
+| **...** | *empty* |
+| **4095** | *empty* |
+
+The texture handles are stored as Sampler2Ds which are equivalent to uint64_t.
+```cpp
+layout (std430, binding  = 1) readonly buffer handlesSSBO {
+	sampler2D textureHandles[];
+};
+```
+As I am using bindless textures, an extension needs to be included at the top of both my vertex and fragment shader. Below is the line that is required for bindless textures to be used:
+```glsl
+#extension GL_ARB_bindless_texture : require
+```
+With that all set up correctly, its a case of colouring the fragments based on the texture that is passed in.<br>
+***NOTE: I have a default white texture that enables coloured quads as the texture is simply multiplied by a colour. This also enables me to tint textures if that were something I wanted***<br><br>
+The coloured fragments are then rendererd to the screen.
 - Vertex shader
   - Pulls through per vertex data using PVP per instance
 - Fragment shader
