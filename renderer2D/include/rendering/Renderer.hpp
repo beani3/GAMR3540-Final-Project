@@ -40,11 +40,9 @@ private:
 private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless texture
-	uint64_t m_defaultTextureHandle{ 0 }; //!< Default texture handle for vertices (0 indicates no texture)
 	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
 	static const size_t s_vertexCapacity{ 2048 * 4 }; //!< Limit to number of vertices per batch
 	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer
-	GLuint m_defaultTexture{ 0 }; //!< Default texture
 	GLuint m_shaderID{ 0 };
 	GLuint m_vertSsboID{ 0 };
 	GLuint m_texSsboID{ 0 };

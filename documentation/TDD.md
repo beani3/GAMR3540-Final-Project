@@ -19,7 +19,9 @@
   - [How Data Flows](#how-data-flows)
     - [CPU-Side](#cpu-side)
     - [GPU-Side](#gpu-side)
-    - [Programmable Vertex Pulling and SSBOs](#programmable-vertex-pulling-and-ssbos)
+      - [Vertex Shader](#vertex-shader)
+      - [Fragment Shader](#fragment-shader)
+    - [Programmable Vertex Pulling](#programmable-vertex-pulling)
     - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
   - [Bibliography](#bibliography)
@@ -159,7 +161,7 @@ glCreateBuffers(1, &m_texSsboID);
 glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 ```
-Below is a representation of what the buffers would look like: 
+Below is a representation of what the buffers would look like before being populated: 
 | | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
 | --- | --- | --- | --- |
 | **0** | *empty* | *empty* | *empty* |
@@ -167,7 +169,7 @@ Below is a representation of what the buffers would look like:
 | **2** | *empty* | *empty* | *empty* |
 | **3** | *empty* | *empty* | *empty* |
 | **...** | *empty* | *empty* | *empty* |
-| **8192** | *empty* | *empty* | *empty* |
+| **8191** | *empty* | *empty* | *empty* |
 
 | | Texture Handle [64 bytes] | 
 | --- | --- |
@@ -176,24 +178,67 @@ Below is a representation of what the buffers would look like:
 | **2** | *empty* | 
 | **3** | *empty* |
 | **...** | *empty* |
-| **4096** | *empty* |
+| **4095** | *empty* |
 
-- Accumilate all data from scene
-  - Vertex data 
-  - Texture handle data
-- Send data to GPU
-- Issue instanced draw call
-- If either SSBO is at capacity, issue instanced draw call
-  
+In the scene, the vertex data and texture handles of render components are generated. With the buffers populated, this a representation of what the buffers now look like:
+```cpp
+glm::vec4 m_defaultColour{ glm::vec4(1.0) }; //!< Default colour for vertices
+```
+```cpp
+glm::vec2 quadVertices[] = {
+	{-0.25f, -0.3f},	//!< Bottom-left
+	{0.25f, -0.3f},		//!< Bottom-right
+	{-0.25f, 0.3f},		//!< Top-left
+	{0.25f, 0.3f}		//!< Top-right
+};
+```
+| | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| --- | --- | --- | --- |
+| **0** | m_defaultColour | quadVertices | { 1.f, 1.f }, { 1.f, 0.f }, { 0.f, 1.f }, { 0.f, 0.f } |
+| **1** | *empty* | *empty* | *empty* |
+| **2** | *empty* | *empty* | *empty* |
+| **3** | *empty* | *empty* | *empty* |
+| **...** | *empty* | *empty* | *empty* |
+| **8191** | *empty* | *empty* | *empty* |
+
+| | Texture Handle [64 bytes] | 
+| --- | --- |
+| **0** | quadHandle | 
+| **1** | *empty* | 
+| **2** | *empty* | 
+| **3** | *empty* |
+| **...** | *empty* |
+| **4095** | *empty* |
+
+Once the process has finished, an instanced draw call is issued to send the data to the GPU. This will occur in two situations: 
+- All the data from the entities has been added to the buffers.
+- The buffers have reached capacity and need to be flushed.
+```cpp
+void Renderer::flush() {
+
+	glNamedBufferSubData(m_vertSsboID, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data());
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
+
+	glNamedBufferSubData(m_texSsboID, 0, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data());
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
+
+	/** Bind VAO */
+	glBindVertexArray(m_vaoID);
+
+	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
+}
+```
 ### GPU-Side 
+#### Vertex Shader
+#### Fragment Shader
 - Vertex shader
   - Pulls through per vertex data using PVP per instance
 - Fragment shader
   - Colours fragment
-### Programmable Vertex Pulling and SSBOs
+### Programmable Vertex Pulling
 ### Bindless Textures
 ## Code Orgainisation Overview (UML)
-*The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code. Nevertheless, this guide will change as the project goes by and the game evolves, becoming more complex each time and being extended with more specified UML diagrams of the emergent code modules.*
+*The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code.*
 
 ![Figure 1][UML.png]
 - UML diagram was created using [draw.io](#bibliography) [10]

@@ -22,21 +22,10 @@ Renderer::Renderer() {
 	glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
-	TextureDescription defaultTexDesc = {
-		.src = "./assets/textures/default_texture.png",
-		.width = 512,
-		.height = 512,
-		.channels = 4
-	};
-
-	m_defaultTexture = loadTexture(defaultTexDesc); //!< Load default texture to ensure m_defaultTextureHandle is valid for use in shader
-	m_defaultTextureHandle = getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
-
 	m_textureHandles.reserve(s_textureCapacity);
 	glCreateBuffers(1, &m_texSsboID);
 	glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
-	m_textureHandles.push_back(m_defaultTextureHandle); //!< Ensure default texture handle is at index 0 of the texture handle buffer
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
@@ -130,10 +119,7 @@ void Renderer::flush() {
 	/** Bind VAO */
 	glBindVertexArray(m_vaoID);
 
-	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
-	//glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 1, 8); //!< Draw the quads using instanced rendering, with vertex data from the SSBO and one instance per quad
-	//glDrawArrays(GL_TRIANGLE_STRIP, 0, m_cpuVertBuffer.size()); //!< Draw the quad using the vertex data from the SSBO
-	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
+	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
 }
 
 void Renderer::end() {
