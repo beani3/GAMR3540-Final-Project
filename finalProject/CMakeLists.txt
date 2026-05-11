@@ -7,17 +7,22 @@ project(${Demo_NAME} VERSION 1.0.0)
 # Demo Files
 
 # Shader Files
-#set (PROJECT_SHADER_FILES
-#)
+set (PROJECT_SHADER_FILES
+	"assets/shaders/texturedQuadVert.glsl"
+	"assets/shaders/texturedQuadFrag.glsl"
+)
 
 # Header Files
 set (PROJECT_HEADER_FILES
+	"include/core/application.hpp"
 	"include/finalProject.hpp"
 )
 
 # Source Files
 set (PROJECT_SOURCE_FILES
+	"src/core/application.cpp"
 	"src/finalProject.cpp"
+	"src/main.cpp"
 )
 
 # Add excutable target and include directory

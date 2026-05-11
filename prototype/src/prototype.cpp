@@ -7,7 +7,6 @@
  */
 
 #include "prototype.hpp"
-#include <glm/ext/matrix_clip_space.hpp>
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 
