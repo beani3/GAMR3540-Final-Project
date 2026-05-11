@@ -24,7 +24,7 @@ struct WindowProperties {
 	// Window size in pixels (width, height).
 	glm::ivec2 size{ 800, 600 };
 	// Whether the window can be resized by the user.
-	bool isResizeable{ true };
+	bool isResizeable{ false };
 	// Whether the window should be created fullscreen.
 	bool isFullscreen{ false };
 
@@ -102,13 +102,13 @@ public:
 	inline bool shouldClose() { return m_shouldClose; }
 
 private:
-	// Managed GLFW window handle. Uses custom deleter to call glfwDestroyWindow.
+	/** Managed GLFW window handle.Uses custom deleter to call glfwDestroyWindow. */
 	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
-	// Current frame time in seconds.
+	/** Current frame time in seconds.*/
 	float m_currentFrame = 0.0f;
-	// Time elapsed between current and last frame in seconds.
+	/** Time elapsed between current and last frame in seconds. */
 	float m_deltaTime = 0.0f;
-	// Last frame time in seconds.
+	/** Last frame time in seconds. */
 	float m_lastFrame = 0.0f;
 
 	/**
@@ -118,6 +118,6 @@ private:
 	 * `onUpdate()` to maintain accurate frame timing for animations / updates.
 	 */
 	void tick();
-	// Internal flag indicating whether the window has requested closure.
+	/** Internal flag indicating whether the window has requested closure. */
 	bool m_shouldClose{ false };
 };

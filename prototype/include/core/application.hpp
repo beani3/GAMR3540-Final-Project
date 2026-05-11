@@ -54,5 +54,5 @@ private:
 	Window m_window;
 
 
-	Prototype* prototype; //!< Create the prototype instance which sets up the scene and renderer
+	Prototype* m_prototype; //!< Create the prototype instance which sets up the scene and renderer
 };

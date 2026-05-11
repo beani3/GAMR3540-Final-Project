@@ -9,8 +9,15 @@
 #include "stbImage/stb_image.h"
 #include <iostream>
 
+/**
+ * @brief Construct and initialise GL resources, SSBOs and shaders.
+ *
+ * The constructor creates SSBOs sized to the reserved CPU buffers, compiles
+ * the vertex and fragment shaders and links them into a program used for
+ * textured quad rendering. Shader objects are deleted after linking to avoid leaks.
+ */
 Renderer::Renderer() {
-	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear color to a dark blue shade
+	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear colour
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);
@@ -54,25 +61,87 @@ Renderer::Renderer() {
 		glGetProgramInfoLog(m_shaderID, maxLength, &maxLength, &infoLog[0]);
 		std::cout << "Shader linking error: {0} " << std::string(infoLog.begin(), infoLog.end()) << std::endl;
 
-		glDeleteShader(m_shaderID);
+		glDeleteProgram(m_shaderID);
+		m_shaderID = 0;
+	}
+
+	// We no longer need the separate shader objects once program is linked:
+	if (vs != 0) {
+		if (m_shaderID != 0) glDetachShader(m_shaderID, vs);
+		glDeleteShader(vs);
+	}
+	if (fs != 0) {
+		if (m_shaderID != 0) glDetachShader(m_shaderID, fs);
+		glDeleteShader(fs);
 	}
 
 	glUseProgram(m_shaderID);
 }
 
+/**
+ * @brief Destructor releases GL resources owned by the Renderer.
+ *
+ * - Makes any tracked bindless texture handles non-resident via ARB_bindless_texture.
+ * - Deletes SSBOs, UBO (if created), VAO and shader program.
+ *
+ * Note: GL textures themselves loaded by callers via `loadTexture` are not
+ * deleted here (the caller owns the GLuint returned by `loadTexture`).
+ */
 Renderer::~Renderer() {
-	
+	// Make tracked bindless texture handles non-resident
+	for (auto handle : m_textureHandles) {
+		if (handle != 0) {
+			glMakeTextureHandleNonResidentARB(handle);
+		}
+	}
+	m_textureHandles.clear();
+
+	// Unbind program
+	glUseProgram(0);
+
+	// Delete GL program
+	if (m_shaderID != 0) {
+		glDeleteProgram(m_shaderID);
+		m_shaderID = 0;
+	}
+
+	// Delete SSBOs / UBOs
+	if (m_vertSsboID != 0) {
+		glDeleteBuffers(1, &m_vertSsboID);
+		m_vertSsboID = 0;
+	}
+	if (m_texSsboID != 0) {
+		glDeleteBuffers(1, &m_texSsboID);
+		m_texSsboID = 0;
+	}
+	if (m_uboID != 0) {
+		glDeleteBuffers(1, &m_uboID);
+		m_uboID = 0;
+	}
+
+	// Delete VAO
+	if (m_vaoID != 0) {
+		glDeleteVertexArrays(1, &m_vaoID);
+		m_vaoID = 0;
+	}
 }
 
+/**
+ * @brief Build batches from scene RenderComponent entries and draw.
+ * @param scene entt registry containing RenderComponent instances
+ *
+ * Iterates all entities with a RenderComponent, copies vertex/uv/colour
+ * data into the CPU vertex buffer and stores texture handles. When either
+ * vertex or texture capacity is exceeded the current batch is flushed.
+ */
 void Renderer::render(Scene& scene) {
-	
 	begin();
 	
 	auto view = scene.view<RenderComponent>(); //!< Get all entities with a RenderComponent
 	view.each([&](auto& renderComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
-		for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
+		for (int i = 0; i < 4; i++) { //!< Only working with quads so 4 vertices
 			m_cpuVertBuffer.push_back({
 				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
 				.position = renderComp.vertices[i],
@@ -80,7 +149,7 @@ void Renderer::render(Scene& scene) {
 			});
 		}
 
-		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use (not used in shader yet)
+		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
 		
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
@@ -91,6 +160,7 @@ void Renderer::render(Scene& scene) {
 	end();
 }
 
+/** @brief Begin a new frame: clear CPU buffers and the GL color buffer. */
 void Renderer::begin() {
 
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
@@ -99,15 +169,15 @@ void Renderer::begin() {
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
-	//glm::mat4 view = glm::mat4(1.f); //!< Simple view matrix that translates the scene backwards along the z-axis)
-	//GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
-	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]); //!< Set the view matrix uniform in the shader
-
-	//glm::mat4 projection = glm::ortho(0, 1024, 800, 0); //!< Simple orthographic projection matrix that maps the scene to the window dimensions
-	//GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
-	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]); //!< Set the projection matrix uniform in the shader
+	// Projection / view uniforms are commented out; keep for future use.
 }
 
+/**
+ * @brief Upload current batch to GPU SSBOs and issue draw call(s).
+ *
+ * This function updates the SSBO contents and issues an instanced draw that
+ * draws each quad as a triangle strip with 4 vertices per instance.
+ */
 void Renderer::flush() {
 
 	glNamedBufferSubData(m_vertSsboID, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data());
@@ -122,10 +192,21 @@ void Renderer::flush() {
 	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
 }
 
+/** @brief Finish the frame by flushing any remaining buffered data. */
 void Renderer::end() {
 	flush(); //!< Ensure any remaining batches are flushed after rendering
 }
 
+/**
+ * @brief Compile shader source from a file into a GL shader object.
+ * @param shaderObj Returned shader object id on success.
+ * @param src Filesystem path pointing to shader source.
+ * @param shaderType GL shader type constant.
+ * @return GLuint compiled shader object id.
+ * @throws std::runtime_error if shader creation fails.
+ *
+ * On compilation errors the shader object is deleted and info log is printed.
+ */
 GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType)
 {
 	std::fstream vsHandle(src.c_str(), std::ios::in);
@@ -156,11 +237,18 @@ GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& sr
 		std::cout << "Shader compile error: {0}" << std::string(infoLog.begin(), infoLog.end()) << std::endl;
 
 		glDeleteShader(shaderObj);
+		shaderObj = 0;
 	}
 
 	return shaderObj;
 }
 
+/**
+ * @brief Load an image file and create an OpenGL 2D texture.
+ * @param texDesc Descriptor containing path and expected format hints.
+ * @return GLuint OpenGL texture id.
+ * @throws std::runtime_error when image loading fails.
+ */
 GLuint Renderer::loadTexture(TextureDescription texDesc) {
 	GLuint texture;
 	glGenTextures(1, &texture);
@@ -184,9 +272,17 @@ GLuint Renderer::loadTexture(TextureDescription texDesc) {
 	return texture;
 }
 
+/**
+ * @brief Acquire a bindless texture handle and make it resident.
+ * @param texture OpenGL texture id.
+ * @return GLuint64 handle that can be passed to shaders.
+ *
+ * Note: Requires ARB_bindless_texture. The returned handle is tracked so the
+ * destructor can make it non-resident on shutdown.
+ */
 GLuint64 Renderer::getHandle(GLuint texture) {
 	GLuint64 handle = 0;
-	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
-	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
+	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures
+	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access
 	return handle;
 }

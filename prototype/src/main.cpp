@@ -6,7 +6,7 @@
 
 /**
  * @file main.cpp
- * @brief Program entry point for the Demo application.
+ * @brief Program entry point for the application.
  *
  * Creates a `Application` instance, initializes application subsystems and
  * enters the application's main loop.
@@ -25,8 +25,6 @@ int main() {
 
 	Application app;
 	app.init();
-
-
 	app.run();
 	return 0;
 }

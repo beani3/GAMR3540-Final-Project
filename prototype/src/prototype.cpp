@@ -1,8 +1,22 @@
+/**
+ * @file prototype.cpp
+ * @brief Implementation of the Prototype class which owns a simple scene and a renderer.
+ *
+ * The Prototype constructs a small demo scene (four quads), loads a default texture
+ * and exposes simple lifecycle hooks used by the host application: rendering and per-frame updates.
+ */
+
 #include "prototype.hpp"
 #include <glm/ext/matrix_clip_space.hpp>
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 
+/**
+ * @brief Construct a Prototype instance.
+ *
+ * Loads a default texture, acquires a bindless texture handle and builds the
+ * initial demo scene by calling generateLevel().
+ */
 Prototype::Prototype() {
 
 	TextureDescription defaultTexDesc = {
@@ -18,14 +32,40 @@ Prototype::Prototype() {
 	generateLevel();
 }
 
+/**
+ * @brief Render the current scene.
+ *
+ * Forwards the stored entt::registry scene to the renderer instance.
+ */
 void Prototype::onRender() {
 	m_renderer.render(m_scene);
 }
 
+/**
+ * @brief Per-frame update hook.
+ *
+ * Currently only updates internal timing state by calling tick(). This should
+ * be invoked at the end of the application's update loop so delta time is
+ * computed correctly for the next frame.
+ */
 void Prototype::onUpdate() {
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
+/**
+ * @brief Create demo-level geometry and populate the scene with RenderComponents.
+ *
+ * Four quads are created and positioned around the origin. Each quad is given:
+ * - 4 vertex positions (local 2D)
+ * - 4 UV coordinates
+ * - A vertex colour
+ * - A bindless texture handle (obtained from the renderer)
+ *
+ * Notes:
+ * - Vertex ordering is expected to be: [0] bottom-left, [1] bottom-right,
+ *   [2] top-left, [3] top-right.
+ * - TransformComponent usage is commented out for now.
+ */
 void Prototype::generateLevel() {
 
 	glm::vec2 quadVertices[] = {
@@ -127,7 +167,7 @@ void Prototype::generateLevel() {
 		renderComp.uvs[2] = { 0.f, 1.f };
 		renderComp.uvs[3] = { 0.f, 0.f };
 
-		renderComp.colour = glm::vec4(0.f, 0.f, 1.f, 1.f); //!< Set default colour for the quad (not set up in shader yet)
+		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
 		renderComp.textureHandle = m_defaultTextureHandle; //!< Set texture handle for the quad (not used in shader yet)
 
@@ -174,6 +214,12 @@ void Prototype::generateLevel() {
 	}
 }
 
+/**
+ * @brief Update per-frame timing values.
+ *
+ * Updates m_currentFrame, computes m_deltaTime and stores the time for the next tick.
+ * Uses GLFW's glfwGetTime() to retrieve a high-resolution time value in seconds.
+ */
 void Prototype::tick() {
 	m_currentFrame = glfwGetTime();
 	m_deltaTime = m_currentFrame - m_lastFrame;

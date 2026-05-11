@@ -163,7 +163,7 @@ glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity()
 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
 ```
 Below is a representation of what the buffers would look like before being populated: 
-| | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| idx | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
 | --- | --- | --- | --- |
 | **0** | *empty* | *empty* | *empty* |
 | **1** | *empty* | *empty* | *empty* |
@@ -172,7 +172,7 @@ Below is a representation of what the buffers would look like before being popul
 | **...** | *empty* | *empty* | *empty* |
 | **8191** | *empty* | *empty* | *empty* |
 
-| | Texture Handle [64 bytes] | 
+| idx | Texture Handle [64 bytes] | 
 | --- | --- |
 | **0** | *empty* | 
 | **1** | *empty* | 

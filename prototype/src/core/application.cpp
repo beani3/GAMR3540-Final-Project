@@ -2,14 +2,14 @@
 
 /**
  * @file application.cpp
- * @brief Implementation of the Demo application lifecycle.
+ * @brief Implementation of the application lifecycle.
  *
  * Sets up window properties, initializes the window subsystem, and
  * runs the main loop until the window requests closure.
  */
 
  /**
-  * @brief Initialize the demo application.
+  * @brief Initialize the application.
   *
   * Configures window properties (title, size, resizability), initializes
   * the platform window subsystem and opens the application window.
@@ -27,10 +27,10 @@ void Application::init() {
 	m_window.initWindow();
 	m_window.openWindow(winProp);
 
+	m_prototype = new Prototype(); //!< Create the prototype instance which sets up the scene and renderer
+
 	// Mark the application as running
 	m_isRunning = true;
-
-	prototype = new Prototype;
 }
 
 /**
@@ -47,8 +47,7 @@ void Application::run() {
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
 
-
-		prototype->onRender();
+		m_prototype->onRender();
 		m_window.onUpdate();
 	}
 	glfwTerminate();
