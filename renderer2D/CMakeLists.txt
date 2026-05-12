@@ -33,14 +33,12 @@ find_package(OpenGL REQUIRED)
 set(GLM_ENABLE_CXX_20 ON CACHE BOOL "" FORCE)
 set(GLM_BUILD_LIBRARY ON CACHE BOOL "" FORCE)
 
-FetchContent_Declare(
-	glm
+FetchContent_Declare(glm
 	GIT_REPOSITORY	https://github.com/g-truc/glm.git
 	GIT_TAG 		1.0.1
 )
 
-FetchContent_Declare(
-	glfw 
+FetchContent_Declare(glfw 
 	GIT_REPOSITORY	https://github.com/glfw/glfw.git 
 	GIT_TAG			3.4
 )
@@ -48,10 +46,9 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
-FetchContent_Declare(
-  glad
-  GIT_REPOSITORY https://github.com/SimonCouplandDMU/DMUGlad.git
-  GIT_TAG        gl4.6_core_ARB_bindless_texure
+FetchContent_Declare(glad
+  	GIT_REPOSITORY https://github.com/SimonCouplandDMU/DMUGlad.git
+  	GIT_TAG        gl4.6_core_ARB_bindless_texure
  )
 
 FetchContent_Declare(tracy
@@ -72,7 +69,19 @@ FetchContent_Declare(stb
   GIT_TAG master
 )
 
-FetchContent_MakeAvailable(glm glfw glad tracy entt stb)
+# Platformer specific
+
+FetchContent_Declare(cute_headers
+  GIT_REPOSITORY https://github.com/RandyGaul/cute_headers.git
+  GIT_TAG master
+)
+
+FetchContent_Declare(box2d
+  GIT_REPOSITORY https://github.com/erincatto/box2d.git
+  GIT_TAG master
+)
+
+FetchContent_MakeAvailable(glm glfw glad tracy entt stb cute_headers box2d)
 
 # Override Tracy's default settings
 message(STATUS "TRACY_ON_DEMAND: ON (On-demand profiling)")

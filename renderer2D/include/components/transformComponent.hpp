@@ -1,44 +1,55 @@
 #pragma once
+
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
+/**
+* @struct TransformComponent
+* @brief A 2D transform component
+*/
 struct TransformComponent {
-	glm::mat3 transform{ glm::mat3(1.f) }; //!< Overall transform
-	glm::vec2 translation{ glm::vec2(0.f) }; //!< Translation i.e. position
-	float rotation{ 0.f }; //!< Rotation in degrees
-	glm::vec2 scale{ glm::vec2(1.f) }; //!< Scale
 
-	TransformComponent() = default; //!< Default Ctor
+    glm::mat3 transform{ 1.f };          //!< Overall transform
 
-	/** Ctor with values */
-	TransformComponent(const glm::vec2& t, float r, const glm::vec2& s) :
-		translation(t),
-		rotation(r),
-		scale(s)
-	{
-		recalc();
-	}
+    glm::vec2 translation{ 0.f, 0.f };  //!< Position
+    float rotation = 0.f;               //!< Rotation in radians
+    glm::vec2 scale{ 1.f, 1.f };        //!< Scale
 
-	void recalc() {
-		glm::mat3 t = {
-			1.f,			0.f,			translation.x,
-			0.f,			1.f,			translation.y,
-			0.f,			0.f,			1.f
-		};
+    TransformComponent() = default;
 
-		float a = glm::radians(rotation);
+    /** Constructor with values */
+    TransformComponent(const glm::vec2& t, float r, const glm::vec2& s) :
+        translation(t),
+        rotation(r),
+        scale(s)
+    {
+        recalc();
+    }
 
-		glm::mat3 r = {
-			cos(a),		sin(a),		0.f,
-			-sin(a),	cos(a),		0.f,
-			0.f,		0.f,		1.f
-		};
+    /** Recalculate local transform */
+    void recalc()
+    {
+        float c = cos(rotation);
+        float s = sin(rotation);
 
-		glm::mat3 s = {
-			scale.x,	0.f,		0.f,
-			0.f,		scale.y,	0.f,
-			0.f,		0.f,		1.f
-		};
+        transform = glm::mat3(1.f);
 
-		transform = t * r * s;
-	}
+        // Rotation + Scale
+        transform[0][0] = c * scale.x;
+        transform[0][1] = s * scale.x;
+
+        transform[1][0] = -s * scale.y;
+        transform[1][1] = c * scale.y;
+
+        // Translation
+        transform[2][0] = translation.x;
+        transform[2][1] = translation.y;
+    }
+
+    /** Recalculate relative to parent transform */
+    void recalc(const glm::mat3& parent)
+    {
+        recalc();
+        transform = parent * transform;
+    }
 };

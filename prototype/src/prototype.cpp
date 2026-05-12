@@ -108,8 +108,8 @@ void Prototype::generateLevel() {
 		
 		//auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
-		//transformComp.translation = glm::vec2(5.f, 5.f);
-		//transformComp.rotation = 45.f;
+		//transformComp.translation = glm::vec2(50.f, 50.f);
+		//transformComp.rotation = glm::radians(45.f);
 		//transformComp.scale = glm::vec2(2.f, 2.f);	
 		//transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
@@ -134,7 +134,7 @@ void Prototype::generateLevel() {
 
 		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
-		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
+		renderComp.textureHandle = m_defaultTextureHandle; //!< Set texture handle for the quad (not used in shader yet)
 
 		//auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
@@ -168,7 +168,7 @@ void Prototype::generateLevel() {
 
 		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
-		renderComp.textureHandle = m_defaultTextureHandle; //!< Set texture handle for the quad (not used in shader yet)
+		renderComp.textureHandle = quadHandle; //!< Set texture handle for the quad (not used in shader yet)
 
 		//auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
