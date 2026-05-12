@@ -4,7 +4,6 @@
 
 class FinalProject {
 public:
-
 	FinalProject();
 	~FinalProject() = default;
 	void onRender();

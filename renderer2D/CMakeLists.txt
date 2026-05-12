@@ -9,12 +9,14 @@ set (RENDERER_HEADER_FILES
 	"include/components/renderComponent.hpp"
 	"include/components/transformComponent.hpp"
 	"include/rendering/renderer.hpp"
+	"include/rendering/animationManager.hpp"
 	"include/windows/window.hpp"
 	"include/renderer2D.hpp"
 )
 
 set (RENDERER_SOURCE_FILES
 	"src/rendering/renderer.cpp"
+	"src/rendering/animationManager.cpp"
 	"src/windows/window.cpp"
 )
 
@@ -78,10 +80,10 @@ FetchContent_Declare(cute_headers
 
 FetchContent_Declare(box2d
   GIT_REPOSITORY https://github.com/erincatto/box2d.git
-  GIT_TAG master
+  GIT_TAG v3.1.1
 )
 
-FetchContent_MakeAvailable(glm glfw glad tracy entt stb cute_headers box2d)
+FetchContent_MakeAvailable(glm glfw glad tracy entt stb cute_headers)
 
 # Override Tracy's default settings
 message(STATUS "TRACY_ON_DEMAND: ON (On-demand profiling)")
@@ -124,6 +126,15 @@ PUBLIC
   ${IMGUI_SOURCE_DIR}/backends
 )
 
+add_library(cute INTERFACE
+	${cute_headers_SOURCE_DIR}/cute_tiled.h
+)
+
+target_include_directories(cute
+INTERFACE
+  ${cute_headers_SOURCE_DIR} 
+)
+
 # Add and create STB image files specifically
 set(STB_IMAGE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../build/_deps/stb_image")
 file(DOWNLOAD https://raw.githubusercontent.com/nothings/stb/master/stb_image.h  "${STB_IMAGE_DIR}/stbImage/stb_image.h" STATUS _stat TLS_VERIFY ON LOG _log)
@@ -145,6 +156,9 @@ set_target_properties(imgui_glfw PROPERTIES CXX_STANDARD 20)
 set_target_properties(stb_image_impl PROPERTIES CXX_STANDARD 20)
 set_target_properties(TracyClient PROPERTIES CXX_STANDARD 20)
 set_target_properties(EnTT PROPERTIES CXX_STANDARD 20)
+set_target_properties(cute PROPERTIES LINKER_LANGUAGE CXX)
+set_target_properties(cute PROPERTIES CXX_STANDARD 20)
+#set_target_properties(box2d PROPERTIES CXX_STANDARD 20)
 
 target_link_libraries(${RENDERER_NAME} PUBLIC OpenGL::GL)
 target_link_libraries(${RENDERER_NAME} PUBLIC glm)
@@ -154,6 +168,8 @@ target_link_libraries(${RENDERER_NAME} PUBLIC imgui_glfw)
 target_link_libraries(${RENDERER_NAME} PUBLIC stb_image_impl)
 target_link_libraries(${RENDERER_NAME} PUBLIC TracyClient)
 target_link_libraries(${RENDERER_NAME} PUBLIC EnTT)
+target_link_libraries(${RENDERER_NAME} PUBLIC cute)
+#target_link_libraries(${RENDERER_NAME} PUBLIC box2d)
 
 set_target_properties(${RENDERER_NAME} PROPERTIES FOLDER "renderer2D")
 
