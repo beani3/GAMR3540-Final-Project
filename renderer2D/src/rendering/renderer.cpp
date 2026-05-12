@@ -65,7 +65,7 @@ Renderer::Renderer() {
 		m_shaderID = 0;
 	}
 
-	// We no longer need the separate shader objects once program is linked:
+	/** We no longer need the separate shader objects once program is linked : */
 	if (vs != 0) {
 		if (m_shaderID != 0) glDetachShader(m_shaderID, vs);
 		glDeleteShader(vs);
@@ -96,17 +96,14 @@ Renderer::~Renderer() {
 	}
 	m_textureHandles.clear();
 
-	// Unbind program
-	glUseProgram(0);
+	glUseProgram(0); //!< Unbind program
 
-	// Delete GL program
-	if (m_shaderID != 0) {
+	if (m_shaderID != 0) { //!< Delete GL program
 		glDeleteProgram(m_shaderID);
 		m_shaderID = 0;
 	}
 
-	// Delete SSBOs / UBOs
-	if (m_vertSsboID != 0) {
+	if (m_vertSsboID != 0) { //!< Delete SSBOs / UBOs
 		glDeleteBuffers(1, &m_vertSsboID);
 		m_vertSsboID = 0;
 	}
@@ -119,8 +116,7 @@ Renderer::~Renderer() {
 		m_uboID = 0;
 	}
 
-	// Delete VAO
-	if (m_vaoID != 0) {
+	if (m_vaoID != 0) { //!< Delete VAO
 		glDeleteVertexArrays(1, &m_vaoID);
 		m_vaoID = 0;
 	}
