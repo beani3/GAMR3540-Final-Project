@@ -133,14 +133,14 @@ Renderer::~Renderer() {
 void Renderer::render(Scene& scene) {
 	begin();
 	
-	auto view = scene.view<RenderComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp) {
+	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so 4 vertices
 			m_cpuVertBuffer.push_back({
 				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
-				.position = renderComp.vertices[i],
+				.position = transformComp.transform * glm::vec3(renderComp.vertices[i], 0.f),
 				.uv = renderComp.uvs[i],
 			});
 		}

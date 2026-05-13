@@ -20,7 +20,7 @@ struct TransformComponent {
     /** Constructor with values */
     TransformComponent(const glm::vec2& t, float r, const glm::vec2& s) :
         translation(t),
-        rotation(r),
+        rotation(glm::radians(r)),
         scale(s)
     {
         recalc();
@@ -29,27 +29,28 @@ struct TransformComponent {
     /** Recalculate local transform */
     void recalc()
     {
-        float c = cos(rotation);
-        float s = sin(rotation);
+        glm::mat3 t = glm::mat3(glm::translate(glm::mat4(1.f), glm::vec3(translation, 0.f)));
+		glm::mat3 r = glm::mat3(
+            cos(rotation), sin(rotation), 0.f,
+            -sin(rotation), cos(rotation), 0.f,
+			0.f, 0.f, 1.f
+        );
+        glm::mat3 s = glm::mat3(glm::scale(glm::mat4(1.f), glm::vec3(scale, 1.0)));
 
-        transform = glm::mat3(1.f);
-
-        // Rotation + Scale
-        transform[0][0] = c * scale.x;
-        transform[0][1] = s * scale.x;
-
-        transform[1][0] = -s * scale.y;
-        transform[1][1] = c * scale.y;
-
-        // Translation
-        transform[2][0] = translation.x;
-        transform[2][1] = translation.y;
+        transform = t * r * s;
     }
 
     /** Recalculate relative to parent transform */
     void recalc(const glm::mat3& parent)
     {
-        recalc();
-        transform = parent * transform;
+        glm::mat3 t = glm::mat3(glm::translate(glm::mat4(1.f), glm::vec3(translation, 0.f)));
+        glm::mat3 r = glm::mat3(
+            cos(rotation), sin(rotation), 0.f,
+            -sin(rotation), cos(rotation), 0.f,
+            0.f, 0.f, 1.f
+        );
+        glm::mat3 s = glm::mat3(glm::scale(glm::mat4(1.f), glm::vec3(scale, 1.0)));
+
+        transform = parent * t * r * s;
     }
 };
