@@ -20,7 +20,7 @@ void Application::init() {
 	// Configure window properties
 	WindowProperties winProp;
 	winProp.title = "Prototype Project";
-	winProp.size = glm::ivec2(800, 800);
+	winProp.size = glm::ivec2(1024, 800);
 	winProp.isResizeable = false;
 
 	// Initialize window subsystem and open the window with configured properties

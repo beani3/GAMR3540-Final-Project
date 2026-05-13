@@ -165,7 +165,13 @@ void Renderer::begin() {
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
-	// Projection / view uniforms are commented out; keep for future use.
+	//m_camera.view = glm::mat4(1.0f); //!< Reset view matrix to identity (no transformations)
+	//GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
+	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &m_camera.view[0][0]); //!< Set the view matrix uniform in the shader
+
+	//m_camera.projection = glm::ortho(0.f, 1024.f, 800.f, 0.f); //!< Set up an orthographic projection matching the window size
+	//GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
+	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &m_camera.projection[0][0]); //!< Set the projection matrix uniform in the shader
 }
 
 /**

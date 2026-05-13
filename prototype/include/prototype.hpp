@@ -60,8 +60,6 @@ private:
 	entt::entity m_camera{ entt::null }; //!< Camera entity (placeholder)
 	entt::entity m_quad{ entt::null }; //!< First quad entity
 	entt::entity m_quad2{ entt::null }; //!< Second quad entity
-	entt::entity m_quad3{ entt::null }; //!< Third quad entity
-	entt::entity m_quad4{ entt::null }; //!< Fourth quad entity
 
 	/** Frame timing state. */
 	float m_deltaTime{ 0.f };

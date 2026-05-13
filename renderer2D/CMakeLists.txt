@@ -8,15 +8,15 @@ set(RENDERER_NAME "renderer2D")
 set (RENDERER_HEADER_FILES
 	"include/components/renderComponent.hpp"
 	"include/components/transformComponent.hpp"
+	"include/components/animationComponent.hpp"
 	"include/rendering/renderer.hpp"
-	"include/rendering/animationManager.hpp"
+	"include/rendering/camera.hpp"
 	"include/windows/window.hpp"
 	"include/renderer2D.hpp"
 )
 
 set (RENDERER_SOURCE_FILES
 	"src/rendering/renderer.cpp"
-	"src/rendering/animationManager.cpp"
 	"src/windows/window.cpp"
 )
 

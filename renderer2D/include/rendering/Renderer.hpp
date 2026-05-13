@@ -12,6 +12,7 @@
 #include <glad/glad.h>
 #include <filesystem>
 #include <entt/entt.hpp>
+#include <rendering/camera.hpp>
 
 using Scene = entt::registry;
 
@@ -95,12 +96,14 @@ private:
 	void flush();
 
 private:
+	Camera m_camera; //!< Camera instance providing view and projection matrices for rendering
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless texture
 
 	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
 	static const size_t s_vertexCapacity{ 2048 * 4 }; //!< Limit to number of vertices per batch
 	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer
+	size_t m_currentQuadCount{ 0 }; //!< Track number of quads in the current batch
 
 	GLuint m_shaderID{ 0 }; //!< Program id for textured quad shader
 	GLuint m_vertSsboID{ 0 }; //!< SSBO id for vertex data
