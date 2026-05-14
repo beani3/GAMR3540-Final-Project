@@ -140,7 +140,7 @@ void Renderer::render(Scene& scene) {
 		for (int i = 0; i < 4; i++) { //!< Only working with quads so 4 vertices
 			m_cpuVertBuffer.push_back({
 				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
-				.position = transformComp.transform * glm::vec3(renderComp.vertices[i], 0.f),
+				.position = transformComp.transform * glm::vec3(renderComp.vertices[i], 1.f),
 				.uv = renderComp.uvs[i],
 			});
 		}
@@ -162,6 +162,7 @@ void Renderer::begin() {
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
 	m_textureHandles.clear(); //!< Clear texture handles for new frame
 
+	glClearColor(0.f, 0.f, 0.5f, 1.f); //!< Set clear colour (redundant if set in constructor, but ensures correct state each frame)
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 

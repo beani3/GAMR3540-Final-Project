@@ -67,13 +67,6 @@ void Prototype::onUpdate() {
  */
 void Prototype::generateLevel() {
 
-	glm::vec2 quadVertices[] = {
-		{-0.25f, -0.25f},	//!< Bottom-left
-		{0.25f, -0.25f},	//!< Bottom-right
-		{-0.25f, 0.25f},	//!< Top-left
-		{0.25f, 0.25f}		//!< Top-right
-	};
-
 	TextureDescription quadTexDesc = {
 		.src = "./assets/textures/missing_texture.png",
 		.width = 512,
@@ -86,6 +79,13 @@ void Prototype::generateLevel() {
 
 	m_quad = m_scene.create();
 	{
+		glm::vec2 quadVertices[] = {
+			{-0.20f, -0.25f},	//!< Bottom-left
+			{0.20f, -0.25f},	//!< Bottom-right
+			{-0.20f, 0.25f},	//!< Top-left
+			{0.20f, 0.25f}		//!< Top-right
+		};
+
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
 
 		renderComp.vertices[0] = quadVertices[0];
@@ -104,37 +104,44 @@ void Prototype::generateLevel() {
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
-		transformComp.translation = glm::vec2(-200.f);
+		transformComp.translation = glm::vec2(-0.45f, 0.f);
 		transformComp.rotation = glm::radians(45.f);
-		transformComp.scale = glm::vec2(1.f);	
+		transformComp.scale = glm::vec2(1.5f);	
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 
-	//m_quad2 = m_scene.create();
-	//{
-	//	auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
+	m_quad2 = m_scene.create();
+	{
+		glm::vec2 quadVertices[] = {
+			{-0.20f, -0.25f},	//!< Bottom-left
+			{0.20f, -0.25f},	//!< Bottom-right
+			{-0.20f, 0.25f},	//!< Top-left
+			{0.20f, 0.25f}		//!< Top-right
+		};
 
-	//	renderComp.vertices[0] = quadVertices[0];
-	//	renderComp.vertices[1] = quadVertices[1];
-	//	renderComp.vertices[2] = quadVertices[2];
-	//	renderComp.vertices[3] = quadVertices[3];
+		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
 
-	//	renderComp.uvs[0] = { 1.f, 1.f };
-	//	renderComp.uvs[1] = { 1.f, 0.f };
-	//	renderComp.uvs[2] = { 0.f, 1.f };
-	//	renderComp.uvs[3] = { 0.f, 0.f };
+		renderComp.vertices[0] = quadVertices[0];
+		renderComp.vertices[1] = quadVertices[1];
+		renderComp.vertices[2] = quadVertices[2];
+		renderComp.vertices[3] = quadVertices[3];
 
-	//	renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
+		renderComp.uvs[0] = { 1.f, 1.f };
+		renderComp.uvs[1] = { 1.f, 0.f };
+		renderComp.uvs[2] = { 0.f, 1.f };
+		renderComp.uvs[3] = { 0.f, 0.f };
 
-	//	renderComp.textureHandle = m_defaultTextureHandle; //!< Set default colour for the quad (not set up in shader yet)
+		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
-	//	auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
+		renderComp.textureHandle = m_defaultTextureHandle; //!< Set default colour for the quad (not set up in shader yet)
 
-	//	transformComp.translation = glm::vec2(200.f, 0.f);
-	//	transformComp.rotation = glm::radians(0.f);
-	//	transformComp.scale = glm::vec2(1.f);
-	//	transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
-	//}
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
+
+		transformComp.translation = glm::vec2(0.5f, 0.f);
+		transformComp.rotation = glm::radians(0.f);
+		transformComp.scale = glm::vec2(1.f);
+		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+	}
 }
 
 /**
