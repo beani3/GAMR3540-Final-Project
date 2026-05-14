@@ -14,10 +14,13 @@ layout (std430, binding = 0) readonly buffer vertexSSBO {
 	Vertex vertices[];
 };
 
-layout (std140, binding = 1) uniform b_camera2D {
-	uniform mat4 view;
-	uniform mat4 projection;
-};
+//layout (std140, binding = 0) uniform b_camera2D {
+//	uniform mat4 view;
+//	uniform mat4 projection;
+//};
+
+uniform mat4 view;
+uniform mat4 projection;
 
 out vec2 aUV;
 out vec4 aCol;
@@ -34,7 +37,8 @@ vec2 getUV(int idx) {
 void main() {
 	int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
 	vec2 pos = getPosition(idx);
-	gl_Position = vec4(pos, 1.0, 1.0);
+	//gl_Position = vec4(pos, 1.0, 1.0);
+	gl_Position = projection * view * vec4(pos, 1.0, 1.0);
 
 	aUV = getUV(idx);
 	aCol = vertices[idx].colour;

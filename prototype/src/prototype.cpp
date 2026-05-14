@@ -80,10 +80,10 @@ void Prototype::generateLevel() {
 	m_quad = m_scene.create();
 	{
 		glm::vec2 quadVertices[] = {
-			{-0.20f, -0.25f},	//!< Bottom-left
-			{0.20f, -0.25f},	//!< Bottom-right
-			{-0.20f, 0.25f},	//!< Top-left
-			{0.20f, 0.25f}		//!< Top-right
+			{-0.25f, -0.25f},	//!< Bottom-left
+			{0.25f, -0.25f},	//!< Bottom-right
+			{-0.25f, 0.25f},	//!< Top-left
+			{0.25f, 0.25f}		//!< Top-right
 		};
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
@@ -104,19 +104,19 @@ void Prototype::generateLevel() {
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
-		transformComp.translation = glm::vec2(-0.45f, 0.f);
+		transformComp.translation = glm::vec2(-0.5f, 0.f);
 		transformComp.rotation = glm::radians(45.f);
-		transformComp.scale = glm::vec2(1.5f);	
+		transformComp.scale = glm::vec2(1.f);	
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 
 	m_quad2 = m_scene.create();
 	{
 		glm::vec2 quadVertices[] = {
-			{-0.20f, -0.25f},	//!< Bottom-left
-			{0.20f, -0.25f},	//!< Bottom-right
-			{-0.20f, 0.25f},	//!< Top-left
-			{0.20f, 0.25f}		//!< Top-right
+			{-0.25f, -0.25f},	//!< Bottom-left
+			{0.25f, -0.25f},	//!< Bottom-right
+			{-0.25f, 0.25f},	//!< Top-left
+			{0.25f, 0.25f}		//!< Top-right
 		};
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);

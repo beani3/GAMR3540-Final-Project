@@ -8,6 +8,7 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include "stbImage/stb_image.h"
 #include <iostream>
+#include <glm/gtc/type_ptr.hpp>
 
 /**
  * @brief Construct and initialise GL resources, SSBOs and shaders.
@@ -76,6 +77,19 @@ Renderer::Renderer() {
 	}
 
 	glUseProgram(m_shaderID);
+
+	//GLuint blockIdx = glGetUniformBlockIndex(m_shaderID, "b_camera2D");
+	//if (blockIdx == GL_INVALID_INDEX) {
+	//	std::cout << "block index not found" << std::endl;
+	//}
+
+	//glUniformBlockBinding(m_shaderID, blockIdx, 0); //!< Bind the uniform block index to binding point 0 (not used currently since UBO is reserved/unused)
+
+	//glGenBuffers(1, &m_uboID);
+	//glBindBuffer(GL_UNIFORM_BUFFER, m_uboID);
+
+	//glBufferData(GL_UNIFORM_BUFFER, sizeof(Camera), nullptr, GL_DYNAMIC_DRAW); //!< Allocate buffer storage for the camera UBO (currently unused)
+	//glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_uboID); //!< Bind the UBO to binding point 0 for shader access (not used currently since UBO is reserved/unused)
 }
 
 /**
@@ -166,13 +180,11 @@ void Renderer::begin() {
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
-	//m_camera.view = glm::mat4(1.0f); //!< Reset view matrix to identity (no transformations)
-	//GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
-	//glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &m_camera.view[0][0]); //!< Set the view matrix uniform in the shader
+	GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
 
-	//m_camera.projection = glm::ortho(0.f, 1024.f, 800.f, 0.f); //!< Set up an orthographic projection matching the window size
-	//GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
-	//glUniformMatrix4fv(projLoc, 1, GL_FALSE, &m_camera.projection[0][0]); //!< Set the projection matrix uniform in the shader
+	GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
 }
 
 /**
