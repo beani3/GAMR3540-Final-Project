@@ -35,8 +35,8 @@ struct TransformComponent {
         );
 
 		glm::mat3 r = glm::mat3(
-            cos(rotation), sin(rotation), 0.f,
-            -sin(rotation), cos(rotation), 0.f,
+            cos(rotation), -sin(rotation), 0.f,
+            sin(rotation), cos(rotation), 0.f,
 			0.f, 0.f, 1.f
         );
 
@@ -48,7 +48,11 @@ struct TransformComponent {
     /** Recalculate relative to parent transform */
     void recalc(const glm::mat3& parent)
     {
-        glm::mat3 t = glm::mat3(glm::translate(glm::mat4(1.f), glm::vec3(translation, 1.f)));
+        glm::mat3 t = glm::mat3(
+            1.f, 0.f, 0.f,
+            0.f, 1.f, 0.f,
+            translation.x, translation.y, 1.f
+        );
 
         glm::mat3 r = glm::mat3(
             cos(rotation), sin(rotation), 0.f,

@@ -37,12 +37,12 @@ Renderer::Renderer() {
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
-	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";
+	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";  
 	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
 
 	/** Bind Fragment Shader */
 	GLuint fs = 0;
-	const std::filesystem::path fsSrc = "./assets/shaders/texturedQuadFrag.glsl";
+	const std::filesystem::path fsSrc = "./assets/shaders/texturedQuadFrag.glsl"; 
 	fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
 
 	/** Create shader program and attach VS and FS */
@@ -158,6 +158,7 @@ void Renderer::render(Scene& scene) {
 				.uv = renderComp.uvs[i],
 			});
 		}
+
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
 		

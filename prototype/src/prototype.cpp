@@ -80,10 +80,10 @@ void Prototype::generateLevel() {
 	m_quad = m_scene.create();
 	{
 		glm::vec2 quadVertices[] = {
-			{-0.25f, -0.25f},	//!< Bottom-left
-			{0.25f, -0.25f},	//!< Bottom-right
-			{-0.25f, 0.25f},	//!< Top-left
-			{0.25f, 0.25f}		//!< Top-right
+			{-0.22f, -0.25f},	//!< Bottom-left
+			{0.22f, -0.25f},	//!< Bottom-right
+			{-0.22f, 0.25f},	//!< Top-left
+			{0.22f, 0.25f}		//!< Top-right
 		};
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
