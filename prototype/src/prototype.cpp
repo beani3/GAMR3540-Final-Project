@@ -77,68 +77,64 @@ void Prototype::generateLevel() {
 	GLuint quadTexture = m_renderer.loadTexture(quadTexDesc); //!< Load texture and get OpenGL texture ID
 	GLuint quadHandle = m_renderer.getHandle(quadTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 
-	m_quad = m_scene.create();
-	{
-		glm::vec2 quadVertices[] = {
-			{-0.22f, -0.25f},	//!< Bottom-left
-			{0.22f, -0.25f},	//!< Bottom-right
-			{-0.22f, 0.25f},	//!< Top-left
-			{0.22f, 0.25f}		//!< Top-right
-		};
+	//m_quad = m_scene.create();
+	//{
+	//	glm::vec2 quadVertices[] = {
+	//		{-0.25f, -0.25f},	//!< Bottom-left
+	//		{0.25f, -0.25f},	//!< Bottom-right
+	//		{-0.25f, 0.25f},	//!< Top-left
+	//		{0.25f, 0.25f}		//!< Top-right
+	//	};
 
-		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
+	//	auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
 
-		renderComp.vertices[0] = quadVertices[0];
-		renderComp.vertices[1] = quadVertices[1];
-		renderComp.vertices[2] = quadVertices[2];
-		renderComp.vertices[3] = quadVertices[3];
+	//	renderComp.vertices[0] = quadVertices[0];
+	//	renderComp.vertices[1] = quadVertices[1];
+	//	renderComp.vertices[2] = quadVertices[2];
+	//	renderComp.vertices[3] = quadVertices[3];
 
-		renderComp.uvs[0] = { 1.f, 1.f };
-		renderComp.uvs[1] = { 1.f, 0.f };
-		renderComp.uvs[2] = { 0.f, 1.f };
-		renderComp.uvs[3] = { 0.f, 0.f };
+	//	renderComp.uvs[0] = { 1.f, 1.f };
+	//	renderComp.uvs[1] = { 1.f, 0.f };
+	//	renderComp.uvs[2] = { 0.f, 1.f };
+	//	renderComp.uvs[3] = { 0.f, 0.f };
 
-		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
+	//	renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
 
-		renderComp.textureHandle = quadHandle; //!< Set texture handle for bindless textures (not used in shader yet)
+	//	renderComp.textureHandle = quadHandle; //!< Set texture handle for bindless textures (not used in shader yet)
 
-		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
+	//	auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
-		transformComp.translation = glm::vec2(-0.5f, 0.f);
-		transformComp.rotation = glm::radians(45.f);
-		transformComp.scale = glm::vec2(1.f);	
-		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
-	}
+	//	transformComp.translation = glm::vec2(-0.5f, 0.f);
+	//	transformComp.rotation = glm::radians(45.f);
+	//	transformComp.scale = glm::vec2(1.f);	
+	//	transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+	//}
 
 	m_quad2 = m_scene.create();
 	{
-		glm::vec2 quadVertices[] = {
-			{-0.25f, -0.25f},	//!< Bottom-left
-			{0.25f, -0.25f},	//!< Bottom-right
-			{-0.25f, 0.25f},	//!< Top-left
-			{0.25f, 0.25f}		//!< Top-right
-		};
+		glm::vec2 pos = { -0.25f, -0.25f };
+		glm::vec2 size = { 0.5f, 0.5f };
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
 
-		renderComp.vertices[0] = quadVertices[0];
-		renderComp.vertices[1] = quadVertices[1];
-		renderComp.vertices[2] = quadVertices[2];
-		renderComp.vertices[3] = quadVertices[3];
+		renderComp.vertices[0] = { pos.x, pos.y };
+		renderComp.vertices[1] = { pos.x, pos.y + size.y };
+		renderComp.vertices[2] = { pos.x + size.x, pos.y + size.y };
+		renderComp.vertices[3] = { pos.x + size.x, pos.y };
 
 		renderComp.uvs[0] = { 1.f, 1.f };
 		renderComp.uvs[1] = { 1.f, 0.f };
-		renderComp.uvs[2] = { 0.f, 1.f };
-		renderComp.uvs[3] = { 0.f, 0.f };
+		renderComp.uvs[2] = { 0.f, 0.f };
+		renderComp.uvs[3] = { 0.f, 1.f };
 
-		renderComp.colour = m_defaultColour; //!< Set default colour for the quad (not set up in shader yet)
+		renderComp.colour = m_defaultColour;
 
-		renderComp.textureHandle = m_defaultTextureHandle; //!< Set default colour for the quad (not set up in shader yet)
+		renderComp.textureHandle = quadHandle;
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
-		transformComp.translation = glm::vec2(0.5f, 0.f);
-		transformComp.rotation = glm::radians(0.f);
+		transformComp.translation = glm::vec2(0.f);
+		transformComp.rotation = glm::radians(45.f);
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}

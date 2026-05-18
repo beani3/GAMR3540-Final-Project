@@ -18,7 +18,7 @@
  * textured quad rendering. Shader objects are deleted after linking to avoid leaks.
  */
 Renderer::Renderer() {
-	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear colour
+	glClearColor(0.f, 0.f, 0.5f, 1.f); //!< Set clear colour
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);
@@ -77,19 +77,6 @@ Renderer::Renderer() {
 	}
 
 	glUseProgram(m_shaderID);
-
-	//GLuint blockIdx = glGetUniformBlockIndex(m_shaderID, "b_camera2D");
-	//if (blockIdx == GL_INVALID_INDEX) {
-	//	std::cout << "block index not found" << std::endl;
-	//}
-
-	//glUniformBlockBinding(m_shaderID, blockIdx, 0); //!< Bind the uniform block index to binding point 0 (not used currently since UBO is reserved/unused)
-
-	//glGenBuffers(1, &m_uboID);
-	//glBindBuffer(GL_UNIFORM_BUFFER, m_uboID);
-
-	//glBufferData(GL_UNIFORM_BUFFER, sizeof(Camera), nullptr, GL_DYNAMIC_DRAW); //!< Allocate buffer storage for the camera UBO (currently unused)
-	//glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_uboID); //!< Bind the UBO to binding point 0 for shader access (not used currently since UBO is reserved/unused)
 }
 
 /**
@@ -177,7 +164,6 @@ void Renderer::begin() {
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
 	m_textureHandles.clear(); //!< Clear texture handles for new frame
 
-	glClearColor(0.f, 0.f, 0.5f, 1.f); //!< Set clear colour (redundant if set in constructor, but ensures correct state each frame)
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
