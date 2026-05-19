@@ -29,8 +29,6 @@ Prototype::Prototype() {
 	m_defaultTextureHandle = m_renderer.getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 
 	generateLevel();
-
-
 }
 
 /**
@@ -82,17 +80,12 @@ void Prototype::generateLevel() {
 	m_quad = m_scene.create();
 	{
 		glm::vec2 pos = { 0.f, 0.f };
-		glm::vec2 size = { 0.35f, 0.4f };
+		glm::vec2 size = { 0.4f, 0.4f };
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad);
 
 		renderComp.pos = { pos.x, pos.y };
 		renderComp.halfExtent = size * 0.5f;
-
-		renderComp.uvs[0] = { 0.f, 0.f };
-		renderComp.uvs[1] = { 0.f, 1.f };
-		renderComp.uvs[2] = { 1.f, 0.f };
-		renderComp.uvs[3] = { 1.f, 1.f };
 
 		renderComp.colour = m_defaultColour;
 
@@ -100,38 +93,33 @@ void Prototype::generateLevel() {
 
 		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad);
 
-		transformComp.translation = glm::vec2(0.f);
-		transformComp.rotation = glm::radians(45.f);
-		transformComp.scale = glm::vec2(2.f);
+		transformComp.translation = glm::vec2(-0.5f, 0.f);
+		transformComp.rotation = glm::radians(0.f);
+		transformComp.scale = glm::vec2(1.5f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 
-	//m_quad2 = m_scene.create();
-	//{
-	//	glm::vec2 pos = { 0.f, 0.f };
-	//	glm::vec2 size = { 0.35f, 0.4f };
+	m_quad2 = m_scene.create();
+	{
+		glm::vec2 pos = { 0.f, 0.f };
+		glm::vec2 size = { 0.4f, 0.4f };
 
-	//	auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
+		auto& renderComp = m_scene.emplace<RenderComponent>(m_quad2);
 
-	//	renderComp.pos = { pos.x, pos.y };
-	//	renderComp.halfExtent = size * 0.5f;
+		renderComp.pos = { pos.x, pos.y };
+		renderComp.halfExtent = size * 0.5f;
 
-	//	renderComp.uvs[0] = { 0.f, 0.f };
-	//	renderComp.uvs[1] = { 0.f, 1.f };
-	//	renderComp.uvs[2] = { 1.f, 0.f };
-	//	renderComp.uvs[3] = { 1.f, 1.f };
+		renderComp.colour = m_defaultColour;
 
-	//	renderComp.colour = m_defaultColour;
+		renderComp.textureHandle = quadHandle;
 
-	//	renderComp.textureHandle = quadHandle;
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
 
-	//	auto& transformComp = m_scene.emplace<TransformComponent>(m_quad2);
-
-	//	transformComp.translation = glm::vec2(-0.5f, 0.f);
-	//	transformComp.rotation = glm::radians(45.f);
-	//	transformComp.scale = glm::vec2(1.f);
-	//	transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
-	//}
+		transformComp.translation = glm::vec2(0.5f, 0.f);
+		transformComp.rotation = glm::radians(45.f);
+		transformComp.scale = glm::vec2(1.f);
+		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+	}
 }
 
 /**

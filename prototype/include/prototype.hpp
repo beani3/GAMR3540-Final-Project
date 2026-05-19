@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
 #include <rendering/Renderer.hpp>
+#include <rendering/camera.hpp>
 
 /**
  * @file prototype.hpp
@@ -57,7 +58,7 @@ private:
 	uint64_t m_defaultTextureHandle{ 0 };
 
 	/** Scene entities used in the prototype. */
-	entt::entity m_camera{ entt::null }; //!< Camera entity (placeholder)
+	entt::entity m_camera{ entt::null }; //!< Camera entity 
 	entt::entity m_quad{ entt::null }; //!< First quad entity
 	entt::entity m_quad2{ entt::null }; //!< Second quad entity
 

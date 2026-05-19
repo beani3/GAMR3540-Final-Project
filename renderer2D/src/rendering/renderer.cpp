@@ -1,3 +1,18 @@
+/**
+ * @file renderer.cpp
+ * @brief Implementation of the Renderer class responsible for batched 2D rendering.
+ *
+ * The Renderer collects quad data from `RenderComponent` instances held in an
+ * entt::registry, uploads vertex + texture handle buffers to GPU-side SSBOs and
+ * issues instanced draws. It also provides utility helpers for compiling GLSL
+ * shaders, loading textures via stb_image and creating bindless texture handles.
+ *
+ * Threading / context:
+ * - All GL calls assume a valid OpenGL context is current on the calling thread.
+ * - ARB_bindless_texture functions are used when acquiring handles; ensure the
+ *   extension is available at runtime before calling `getHandle`.
+ */
+
 #include "rendering/renderer.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
@@ -13,12 +28,18 @@
 /**
  * @brief Construct and initialise GL resources, SSBOs and shaders.
  *
- * The constructor creates SSBOs sized to the reserved CPU buffers, compiles
- * the vertex and fragment shaders and links them into a program used for
- * textured quad rendering. Shader objects are deleted after linking to avoid leaks.
+ * Detailed behaviour:
+ * - Creates and binds a VAO used for draw calls.
+ * - Allocates GPU storage for two SSBOs sized to the renderer's reserved CPU buffers.
+ * - Compiles vertex and fragment shaders from disk and links them into a program.
+ * - Deletes the temporary shader objects after linking.
+ *
+ * @throws std::runtime_error when shader creation (glCreateShader) fails inside CompileShader.
+ *
+ * @note Shader source paths are hard-coded relative to the application working directory.
  */
 Renderer::Renderer() {
-	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear colour
+	glClearColor(0.f, 0.f, 0.5f, 1.f); //!< Set clear colour 
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);
@@ -82,11 +103,13 @@ Renderer::Renderer() {
 /**
  * @brief Destructor releases GL resources owned by the Renderer.
  *
- * - Makes any tracked bindless texture handles non-resident via ARB_bindless_texture.
- * - Deletes SSBOs, UBO (if created), VAO and shader program.
+ * Actions performed:
+ * - Makes any tracked bindless texture handles non-resident (if ARB_bindless_texture is present).
+ * - Unbinds the current program.
+ * - Deletes the GL program, SSBOs, UBO (if created) and VAO.
  *
- * Note: GL textures themselves loaded by callers via `loadTexture` are not
- * deleted here (the caller owns the GLuint returned by `loadTexture`).
+ * @note The actual GL texture objects returned by `loadTexture` are owned by the caller
+ *       and are not deleted here.
  */
 Renderer::~Renderer() {
 	// Make tracked bindless texture handles non-resident
@@ -124,12 +147,15 @@ Renderer::~Renderer() {
 }
 
 /**
- * @brief Build batches from scene RenderComponent entries and draw.
- * @param scene entt registry containing RenderComponent instances
+ * @brief Build batches from scene RenderComponent + TransformComponent entries and draw.
  *
- * Iterates all entities with a RenderComponent, copies vertex/uv/colour
- * data into the CPU vertex buffer and stores texture handles. When either
- * vertex or texture capacity is exceeded the current batch is flushed.
+ * Iterates all entities with both a `RenderComponent` and `TransformComponent`.
+ * For each entity the quad's four vertices are generated from `pos` and `halfExtent`,
+ * transformed by the entity's transform matrix and placed into the CPU-side vertex
+ * buffer. Texture handles are stored in parallel. When the batch capacity is reached
+ * it's flushed to the GPU.
+ *
+ * @param scene entt::registry containing entities and components.
  */
 void Renderer::render(Scene& scene) {
 	begin();
@@ -138,38 +164,37 @@ void Renderer::render(Scene& scene) {
 	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
-		//!< Only working with quads so 4 vertices
 		glm::vec2 vert;
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
 		m_cpuVertBuffer.push_back({
-			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.uvs[0],
+			.uv = { 0.f, 0.f },
 		});
 
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y + renderComp.halfExtent.y;
 		m_cpuVertBuffer.push_back({
-			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.uvs[1],
+			.uv = { 0.f, 1.f },
 		});
 		
 		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
 		m_cpuVertBuffer.push_back({
-			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.uvs[2],
+			.uv = { 1.f, 0.f },
 		});
 
 		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y + renderComp.halfExtent.y;
 		m_cpuVertBuffer.push_back({
-			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.uvs[3],
+			.uv = { 1.f, 1.f },
 		});
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
@@ -183,7 +208,16 @@ void Renderer::render(Scene& scene) {
 	end();
 }
 
-/** @brief Begin a new frame: clear CPU buffers and the GL color buffer. */
+/**
+ * @brief Begin a new frame: clear CPU buffers and set per-frame GL state.
+ *
+ * Responsibilities:
+ * - Clear CPU-side buffers used for batching.
+ * - Clear the GL color buffer and set the viewport.
+ * - Upload current camera view and projection matrices into the shader program.
+ *
+ * @note The shader program must be bound (glUseProgram) before calling this.
+ */
 void Renderer::begin() {
 
 	m_cpuVertBuffer.clear(); //!< Clear CPU-side vertex buffer for new frame
@@ -192,9 +226,13 @@ void Renderer::begin() {
 	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
 	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
 
+	float aspectRatio = 1024.f / 800.f; //!< Assuming a fixed window size for orthographic projection
+
+	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
 	GLuint viewLoc = glGetUniformLocation(m_shaderID, "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
 
+	m_camera.projection = glm::ortho(-aspectRatio, aspectRatio, -1.f, 1.f);
 	GLuint projLoc = glGetUniformLocation(m_shaderID, "projection");
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
 }
@@ -202,8 +240,11 @@ void Renderer::begin() {
 /**
  * @brief Upload current batch to GPU SSBOs and issue draw call(s).
  *
- * This function updates the SSBO contents and issues an instanced draw that
- * draws each quad as a triangle strip with 4 vertices per instance.
+ * Operation:
+ * - Updates the vertex SSBO and the texture-handle SSBO with the CPU-side buffers.
+ * - Binds the VAO and issues an instanced draw where each instance corresponds to one quad.
+ *
+ * @note The vertex layout and shader must interpret the SSBO contents correctly.
  */
 void Renderer::flush() {
 
@@ -216,7 +257,8 @@ void Renderer::flush() {
 	/** Bind VAO */
 	glBindVertexArray(m_vaoID);
 
-	glDrawArraysInstanced(GL_POINTS, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
+	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
+	//glDrawArraysInstanced(GL_POINTS, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
 }
 
 /** @brief Finish the frame by flushing any remaining buffered data. */
@@ -226,13 +268,16 @@ void Renderer::end() {
 
 /**
  * @brief Compile shader source from a file into a GL shader object.
- * @param shaderObj Returned shader object id on success.
- * @param src Filesystem path pointing to shader source.
- * @param shaderType GL shader type constant.
- * @return GLuint compiled shader object id.
- * @throws std::runtime_error if shader creation fails.
  *
- * On compilation errors the shader object is deleted and info log is printed.
+ * Reads the file at `src`, compiles it as `shaderType` and returns the created
+ * shader object id. On compilation failure the shader object is deleted and
+ * an info log is printed to stdout.
+ *
+ * @param shaderObj Existing shader object id (ignored; overwritten with new object).
+ * @param src Filesystem path pointing to shader source.
+ * @param shaderType GL shader type constant (e.g. GL_VERTEX_SHADER).
+ * @return GLuint compiled shader object id, or 0 on failure.
+ * @throws std::runtime_error if shader creation fails (glCreateShader returns 0).
  */
 GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& src, GLuint shaderType)
 {
@@ -272,8 +317,12 @@ GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& sr
 
 /**
  * @brief Load an image file and create an OpenGL 2D texture.
+ *
+ * Uses stb_image to load pixel data and upload it into a GL texture with
+ * linear filtering and mipmap generation.
+ *
  * @param texDesc Descriptor containing path and expected format hints.
- * @return GLuint OpenGL texture id.
+ * @return GLuint OpenGL texture id (non-zero) on success.
  * @throws std::runtime_error when image loading fails.
  */
 GLuint Renderer::loadTexture(TextureDescription texDesc) {
@@ -301,11 +350,16 @@ GLuint Renderer::loadTexture(TextureDescription texDesc) {
 
 /**
  * @brief Acquire a bindless texture handle and make it resident.
- * @param texture OpenGL texture id.
- * @return GLuint64 handle that can be passed to shaders.
  *
- * Note: Requires ARB_bindless_texture. The returned handle is tracked so the
- * destructor can make it non-resident on shutdown.
+ * Obtains a handle suitable for passing to shaders using ARB_bindless_texture,
+ * makes it resident and returns it.
+ *
+ * @param texture OpenGL texture id previously created by glGenTextures/glTexImage2D.
+ * @return GLuint64 handle that can be passed to shaders (0 on failure).
+ *
+ * @note Callers should ensure the GL implementation supports ARB_bindless_texture
+ *       before using this function. Handles are tracked by the renderer and
+ *       (attempted to be) made non-resident in the destructor.
  */
 GLuint64 Renderer::getHandle(GLuint texture) {
 	GLuint64 handle = 0;
