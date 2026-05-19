@@ -18,7 +18,7 @@
  * textured quad rendering. Shader objects are deleted after linking to avoid leaks.
  */
 Renderer::Renderer() {
-	glClearColor(0.f, 0.f, 0.5f, 1.f); //!< Set clear colour
+	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear colour
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);
@@ -138,14 +138,39 @@ void Renderer::render(Scene& scene) {
 	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
-		for (int i = 0; i < 4; i++) { //!< Only working with quads so 4 vertices
-			m_cpuVertBuffer.push_back({
-				.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
-				.position = transformComp.transform * glm::vec3(renderComp.vertices[i], 1.f),
-				.uv = renderComp.uvs[i],
-			});
-		}
+		//!< Only working with quads so 4 vertices
+		glm::vec2 vert;
+		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
+		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
+		m_cpuVertBuffer.push_back({
+			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
+			.uv = renderComp.uvs[0],
+		});
 
+		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
+		vert.y = renderComp.pos.y + renderComp.halfExtent.y;
+		m_cpuVertBuffer.push_back({
+			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
+			.uv = renderComp.uvs[1],
+		});
+		
+		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
+		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
+		m_cpuVertBuffer.push_back({
+			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
+			.uv = renderComp.uvs[2],
+		});
+
+		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
+		vert.y = renderComp.pos.y + renderComp.halfExtent.y;
+		m_cpuVertBuffer.push_back({
+			.colour = renderComp.colour, //!< Use default colour for now (not set up in RenderComponent yet)
+			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
+			.uv = renderComp.uvs[3],
+		});
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
 		
@@ -191,7 +216,7 @@ void Renderer::flush() {
 	/** Bind VAO */
 	glBindVertexArray(m_vaoID);
 
-	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
+	glDrawArraysInstanced(GL_POINTS, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
 }
 
 /** @brief Finish the frame by flushing any remaining buffered data. */

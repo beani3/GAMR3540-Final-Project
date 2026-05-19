@@ -24,7 +24,8 @@ struct RenderComponent {
 	 * The renderer expects quads with exactly four vertices. Order is:
 	 * [0] bottom-left, [1] bottom-right, [2] top-left, [3] top-right.
 	 */
-	glm::vec2 vertices[4];
+	glm::vec2 pos;
+	glm::vec2 halfExtent;
 
 	/**
 	 * @brief Texture coordinates associated with each vertex.

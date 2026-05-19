@@ -18,7 +18,7 @@ struct TransformComponent {
     /** Constructor with values */
     TransformComponent(const glm::vec2& t, const float& r, const glm::vec2& s) :
         translation(t),
-        rotation(glm::radians(r)),
+        rotation(r),
         scale(s)
     {
         recalc();
@@ -35,8 +35,8 @@ struct TransformComponent {
         );
 
 		glm::mat3 r = glm::mat3(
-            cos(rotation), -sin(rotation), 0.f,
-            sin(rotation), cos(rotation), 0.f,
+            cosf(rotation), -sinf(rotation), 0.f,
+            sinf(rotation), cosf(rotation), 0.f,
 			0.f, 0.f, 1.f
         );
 
