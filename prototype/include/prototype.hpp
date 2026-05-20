@@ -50,6 +50,7 @@ private:
 	 * @brief The entt registry that holds entities and components for the prototype.
 	 */
 	Scene m_scene;
+	Camera m_camera; //!< Camera instance providing view and projection matrices for rendering
 
 	/** @brief Default vertex colour used when populating RenderComponent instances. */
 	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
@@ -58,7 +59,7 @@ private:
 	uint64_t m_defaultTextureHandle{ 0 };
 
 	/** Scene entities used in the prototype. */
-	entt::entity m_camera{ entt::null }; //!< Camera entity 
+	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 
 	entt::entity m_quad{ entt::null }; //!< First quad entity
 	entt::entity m_quad2{ entt::null }; //!< Second quad entity
 

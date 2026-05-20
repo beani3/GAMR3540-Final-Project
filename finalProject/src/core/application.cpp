@@ -26,9 +26,7 @@ void Application::init() {
 	// Initialize window subsystem and open the window with configured properties
 	m_window.initWindow();
 	m_window.openWindow(winProp);
-
-	m_finalProject = new FinalProject(); //!< Create the final project instance which sets up the scene and renderer
-
+	m_finalProject = new FinalProject();
 	// Mark the application as running
 	m_isRunning = true;
 }

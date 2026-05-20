@@ -85,6 +85,10 @@ public:
 	 */
 	GLuint64 getHandle(GLuint texture);
 
+	/** Getters */
+	size_t getShaderID() const { return m_shaderID; } //!< Accessor for the shader program ID (for setting uniforms, etc.)
+	size_t getUBO() const { return m_uboID; } //!< Accessor for the UBO ID (currently unused/reserved for future use)
+
 private:
 	/** @brief Prepare per-frame state and clear CPU buffers. */
 	void begin();

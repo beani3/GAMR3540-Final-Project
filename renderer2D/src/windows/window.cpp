@@ -1,6 +1,7 @@
 #pragma once
 #include "windows/window.hpp"
 #include "rendering/renderer.hpp"
+#include "core/input.hpp"
 #include <iostream>
 
 /**
@@ -84,6 +85,12 @@ void Window::openWindow(WindowProperties& properties) {
 			win->m_shouldClose = true;
 		}
 	);
+
+	glfwSetKeyCallback(m_window.get(),
+		[](GLFWwindow* window, int key, int scancode, int action, int mods) {
+			InputSystem::get().m_keyStates[key] = action;
+		}
+	);
 }
 
 /**
@@ -95,9 +102,6 @@ void Window::openWindow(WindowProperties& properties) {
 void Window::onUpdate() {
 	float timestep = m_deltaTime;
 	glfwPollEvents();
-	
-	// glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); //!< Draw the quad using the vertex data from the SSBO
-
 	glfwSwapBuffers(m_window.get());
 	tick();
 }

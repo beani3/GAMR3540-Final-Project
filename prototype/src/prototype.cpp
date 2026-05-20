@@ -9,6 +9,7 @@
 #include "prototype.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 /**
  * @brief Construct a Prototype instance.
@@ -29,6 +30,17 @@ Prototype::Prototype() {
 	m_defaultTextureHandle = m_renderer.getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 
 	generateLevel();
+
+	float aspectRatio = 1024.f / 800.f; //!< Assuming a fixed window size for orthographic projection
+	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
+	m_camera.projection = glm::ortho(-aspectRatio, aspectRatio, -1.f, 1.f);
+
+	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
+
+	GLuint projLoc = glGetUniformLocation(m_renderer.getShaderID(), "projection");
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
+
 }
 
 /**
@@ -48,6 +60,10 @@ void Prototype::onRender() {
  * computed correctly for the next frame.
  */
 void Prototype::onUpdate() {
+
+	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
+	m_camera.updateView(cameraTransform.transform); //!< Update camera view matrix based on the camera entity's transform
+
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
@@ -120,6 +136,9 @@ void Prototype::generateLevel() {
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
+
+	m_cameraEntt = m_scene.create();
+	auto& transformComp = m_scene.emplace<TransformComponent>(m_cameraEntt);
 }
 
 /**

@@ -12,12 +12,14 @@ set (RENDERER_HEADER_FILES
 	"include/rendering/renderer.hpp"
 	"include/rendering/camera.hpp"
 	"include/windows/window.hpp"
+	"include/core/input.hpp"
 	"include/renderer2D.hpp"
 )
 
 set (RENDERER_SOURCE_FILES
 	"src/rendering/renderer.cpp"
 	"src/windows/window.cpp"
+	"src/core/input.cpp"
 )
 
 # Add library target (renderer) and include directory

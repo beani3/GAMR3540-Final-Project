@@ -1,4 +1,6 @@
 #include "core/application.hpp"
+#include "core/input.hpp"
+#include <iostream>
 
 /**
  * @file application.cpp
@@ -19,17 +21,14 @@
 void Application::init() {
 	// Configure window properties
 	WindowProperties winProp;
-	winProp.title = "Prototype Project";
+	winProp.title = "Renderer Demonstration";
 	winProp.size = glm::ivec2(1024, 800);
-	//winProp.size = glm::ivec2(800, 800);
 	winProp.isResizeable = false;
 
 	// Initialize window subsystem and open the window with configured properties
 	m_window.initWindow();
 	m_window.openWindow(winProp);
-
-	m_prototype = new Prototype(); //!< Create the prototype instance which sets up the scene and renderer
-
+	m_prototype = new Prototype();
 	// Mark the application as running
 	m_isRunning = true;
 }
@@ -47,10 +46,16 @@ void Application::run() {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
-
+		onKeyPressed(); //!< Check for key presses (e.g. escape to exit)
 		m_prototype->onRender();
 		m_window.onUpdate();
 	}
 	glfwTerminate();
 }
 
+void Application::onKeyPressed() {
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_ESCAPE)) {
+		std::cout << "Exiting program" << std::endl;
+		m_isRunning = false;
+	}
+}

@@ -37,6 +37,7 @@ public:
 	 */
 	void run();
 private:
+	void onKeyPressed();
 	/**
 	 * @brief Indicates whether the main loop is currently running.
 	 *
@@ -52,7 +53,5 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
-
-
-	Prototype* m_prototype; //!< Create the prototype instance which sets up the scene and renderer
+	Prototype* m_prototype{ nullptr };
 };

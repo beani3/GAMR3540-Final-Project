@@ -100,6 +100,7 @@ public:
 	 * @return True if the window should close, false otherwise.
 	 */
 	inline bool shouldClose() { return m_shouldClose; }
+	GLFWwindow* getGLFWwindow() const { return m_window.get(); }
 
 private:
 	/** Managed GLFW window handle.Uses custom deleter to call glfwDestroyWindow. */
