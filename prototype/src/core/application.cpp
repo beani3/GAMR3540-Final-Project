@@ -46,9 +46,10 @@ void Application::run() {
 		// Exit when the window requests close
 		m_isRunning = !m_window.shouldClose();
 		// Perform per-frame update (event polling, swap buffers, etc.)
-		onKeyPressed(); //!< Check for key presses (e.g. escape to exit)
 		m_prototype->onRender();
+		m_prototype->onUpdate();
 		m_window.onUpdate();
+		onKeyPressed(); //!< Check for key presses (e.g. escape to exit)
 	}
 	glfwTerminate();
 }

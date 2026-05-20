@@ -10,7 +10,7 @@
  * The Prototype class is responsible for creating a minimal scene composed
  * of quads and exposing simple lifecycle hooks used by the host application.
  */
-class Prototype {
+class Prototype { 
 public:
 	/**
 	 * @brief Construct a Prototype instance.
@@ -29,7 +29,6 @@ public:
 	 */
 	void onRender();
 
-private:
 	/**
 	 * @brief Per-frame update logic.
 	 *
@@ -37,8 +36,13 @@ private:
 	 */
 	void onUpdate();
 
+private:
+	
+
 	/** @brief Create demo level / scene entities. */
 	void generateLevel();
+	
+	void handleInput(); 
 
 	/** @brief Update frame timing (delta time / current frame). */
 	void tick();
@@ -67,6 +71,9 @@ private:
 	float m_deltaTime{ 0.f };
 	float m_currentFrame{ 0.f };
 	float m_lastFrame{ 0.f };
+
+	glm::vec2 inputVec = glm::vec2(0.f);
+	glm::vec2 m_velocity = glm::vec2(0.f);
 
 	/** @brief Default OpenGL texture id loaded at startup. */
 	GLuint m_defaultTexture{ 0 };

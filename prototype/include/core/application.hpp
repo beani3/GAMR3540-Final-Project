@@ -53,5 +53,5 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
-	Prototype* m_prototype{ nullptr };
+	Prototype* m_prototype;
 };

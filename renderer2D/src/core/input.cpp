@@ -20,3 +20,5 @@ bool InputSystem::isKeyHeld(int key) const {
 	}
 	return m_keyStates.at(key) == GLFW_REPEAT;
 }
+
+//!< Implement move function here rather than in prototype

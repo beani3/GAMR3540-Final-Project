@@ -10,6 +10,8 @@
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <core/input.hpp>
+#include <iostream>
 
 /**
  * @brief Construct a Prototype instance.
@@ -61,9 +63,9 @@ void Prototype::onRender() {
  */
 void Prototype::onUpdate() {
 
-	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
-	m_camera.updateView(cameraTransform.transform); //!< Update camera view matrix based on the camera entity's transform
 
+	handleInput();
+	
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
@@ -139,6 +141,48 @@ void Prototype::generateLevel() {
 
 	m_cameraEntt = m_scene.create();
 	auto& transformComp = m_scene.emplace<TransformComponent>(m_cameraEntt);
+}
+
+void Prototype::handleInput() {
+
+	auto& transformComp = m_scene.get<TransformComponent>(m_quad);
+	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
+	
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_W)) {
+		inputVec.y += 1.0f;
+	} 
+	else if (InputSystem::get().isKeyReleased(GLFW_KEY_W)) {
+		inputVec.y -= 1.0f;
+	} 
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_A)) {
+		inputVec.x -= 1.0f;
+	}
+	else if (InputSystem::get().isKeyReleased(GLFW_KEY_A)) {
+		inputVec.x += 1.0f;
+	}
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_S)) {
+		inputVec.y -= 1.0f;
+	}
+	else if (InputSystem::get().isKeyReleased(GLFW_KEY_S)) {
+		inputVec.y += 1.0f;
+	}
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_D)) {
+		inputVec.x += 1.0f;
+	}
+	else if (InputSystem::get().isKeyReleased(GLFW_KEY_D)) {
+		inputVec.x -= 1.0f;
+	}
+	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
+
+	m_velocity = inputVec * 1.0f * m_deltaTime;
+	transformComp.translation += m_velocity;
+
+	transformComp.recalc();
+	cameraTransform.recalc(transformComp.transform);
+
+	m_camera.updateView(cameraTransform.transform); //!< Update camera view matrix based on the camera entity's transform
+	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Update the view matrix uniform in the shader
 }
 
 /**
