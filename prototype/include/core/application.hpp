@@ -39,13 +39,6 @@ public:
 private:
 	void onKeyPressed();
 	/**
-	 * @brief Indicates whether the main loop is currently running.
-	 *
-	 * Set to `true` while `run()` is executing; used to control loop exit
-	 * and orderly shutdown of resources.
-	 */
-	bool m_isRunning{ false };
-	/**
 	 * @brief Platform/window abstraction.
 	 *
 	 * Provides window creation, event polling, frame timing and close
@@ -53,5 +46,14 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
+
 	Prototype* m_prototype;
+
+	/**
+	* @brief Indicates whether the main loop is currently running.
+	*
+	* Set to `true` while `run()` is executing; used to control loop exit
+	* and orderly shutdown of resources.
+	*/
+	bool m_isRunning{ false };
 };

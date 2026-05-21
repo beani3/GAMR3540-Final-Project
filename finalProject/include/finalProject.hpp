@@ -1,25 +1,41 @@
 #pragma once
-#include "glm/glm.hpp"
-#include "rendering/renderer.hpp"
+#include <glm/glm.hpp>
+#include <rendering/Renderer.hpp>
+#include <rendering/camera.hpp>
+
 
 class FinalProject {
 public:
 	FinalProject();
 	~FinalProject() = default;
 	void onRender();
-private:
 	void onUpdate();
+
+private:
 	void generateLevel();
+	void handleInput();
 	void tick();
 private:
-	Renderer m_renderer;
+	Renderer m_renderer; //!< The renderer responsible for drawing the scene
 	Scene m_scene;
+	Camera m_camera; //!< Camera instance providing view and projection matrices for rendering
+
+	/** Default values for colour and handle */
 	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
 	uint64_t m_defaultTextureHandle{ 0 };
-	entt::entity m_camera{ entt::null };
-	entt::entity m_player{ entt::null };
+
+	/** Input variables */
+	glm::vec2 inputVec = glm::vec2(0.f);
+	glm::vec2 m_velocity = glm::vec2(0.f);
+
+	/** Scene entities used in the prototype. */
+	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 
+	entt::entity m_player{ entt::null }; //!< First quad entity
+
+	/** Frame timing state. */
 	float m_deltaTime{ 0.f };
 	float m_currentFrame{ 0.f };
 	float m_lastFrame{ 0.f };
-	GLuint m_defaultTexture{ 0 };
+
+	GLuint m_defaultTexture{ 0 }; //!< Default texture 
 };

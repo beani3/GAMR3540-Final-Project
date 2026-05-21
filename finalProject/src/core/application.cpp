@@ -19,7 +19,7 @@
 void Application::init() {
 	// Configure window properties
 	WindowProperties winProp;
-	winProp.title = "Renderer Demonstration";
+	winProp.title = "Renderer Demonstration : The Game";
 	winProp.size = glm::ivec2(1024, 800);
 	winProp.isResizeable = false;
 

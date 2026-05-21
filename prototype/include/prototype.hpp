@@ -38,7 +38,6 @@ public:
 
 private:
 	
-
 	/** @brief Create demo level / scene entities. */
 	void generateLevel();
 	
