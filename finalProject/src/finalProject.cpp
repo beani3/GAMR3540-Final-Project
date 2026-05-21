@@ -1,6 +1,7 @@
 #include "finalProject.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
+#include <windows/window.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <core/input.hpp>
 #include <iostream>
@@ -28,7 +29,7 @@ FinalProject::FinalProject() {
 
 	GLuint projLoc = glGetUniformLocation(m_renderer.getShaderID(), "projection");
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
-
+	
 }
 
 void FinalProject::onRender() {
@@ -36,18 +37,43 @@ void FinalProject::onRender() {
 }
 
 void FinalProject::onUpdate() {
+
 	handleInput();
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
 void FinalProject::generateLevel() {
 
-	
+	m_player = m_scene.create();
+	{
+		glm::vec2 pos = { 0.f, 0.f };
+		glm::vec2 size = { 0.4f, 0.4f };
+
+		auto& renderComp = m_scene.emplace<RenderComponent>(m_player);
+
+		renderComp.pos = { pos.x, pos.y };
+		renderComp.halfExtent = size * 0.5f;
+
+		renderComp.colour = m_defaultColour;
+
+		renderComp.textureHandle = m_defaultTextureHandle;
+
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_player);
+
+		transformComp.translation = glm::vec2(0.f);
+		transformComp.rotation = glm::radians(0.f);
+		transformComp.scale = glm::vec2(1.f);
+		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+	}
+
+	m_cameraEntt = m_scene.create();
+	auto& transformComp = m_scene.emplace<TransformComponent>(m_cameraEntt);
 }
 
 void FinalProject::handleInput() {
 
 	auto& transformComp = m_scene.get<TransformComponent>(m_player);
+	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
 
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_A)) {
@@ -68,11 +94,22 @@ void FinalProject::handleInput() {
 	transformComp.translation += m_velocity;
 
 	transformComp.recalc();
-	cameraTransform.recalc(transformComp.transform);
+	
+	if (transformComp.translation.x - renderComp.halfExtent.x * 2.f > m_bounds) {
+		cameraTransform.translation = glm::vec2(m_bounds + 2.f, 0.f);
+		m_bounds += 3.f; //!< +3 as its world space screen width.
+	}
 
-	m_camera.updateView(cameraTransform.transform); //!< Update camera view matrix based on the camera entity's transform
+	m_camera.updateView(cameraTransform.transform);
+	cameraTransform.recalc();
+
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Update the view matrix uniform in the shader
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
+
+	GLuint projLoc = glGetUniformLocation(m_renderer.getShaderID(), "projection");
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
+
+	std::cout << "player transform: " << transformComp.translation.x - renderComp.halfExtent.x * 2.f << " bounds: " << m_bounds << std::endl;
 }
 
 void FinalProject::tick() {

@@ -104,6 +104,8 @@ private:
 	std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
 	std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless texture
 
+	glm::vec2 m_viewportSize{ 0.f, 0.f };
+
 	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
 	static const size_t s_vertexCapacity{ 2048 * 4 }; //!< Limit to number of vertices per batch
 	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer

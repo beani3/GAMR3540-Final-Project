@@ -46,6 +46,7 @@ void Application::run() {
 		// Perform per-frame update (event polling, swap buffers, etc.)
 
 		m_finalProject->onRender();
+		m_finalProject->onUpdate();
 		m_window.onUpdate();
 	}
 	glfwTerminate();
