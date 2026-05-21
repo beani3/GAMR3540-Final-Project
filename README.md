@@ -1,515 +1,345 @@
-# 2D Renderer Final Year Project - DRAFT
-## James Tebbutt (P2802744)
-### Project Intentions
-This project focuses on the design and development of a 2D rendering system, a core component in computer graphics used to display images, shapes, and animations on screen. It explores how graphical data is processed and transformed into visual output using rendering pipelines and efficient algorithms, including programmable vertex pulling for flexible data handling and bindless textures for scalable resource management. The work is situated within real-time graphics applications such as games and user interfaces. Key concepts such as coordinate systems, rasterisation, and drawing primitives are examined to establish a foundation for understanding modern 2D rendering systems.
-### CMake Structure
-<details>
-<summary> Root </summary>
-
-```cmake
-# CMakeList.txt follows same structure as one provided in GAMR3531
-
-cmake_minimum_required(VERSION 3.10...3.29)
-
-project("Final Year Project" VERSION 1.0.0)
-
-# Prevent windows.h min max macros upsetting std::min and std:max from algorithm.h
-add_compile_definitions(NOMINMAX)
-
-# Give access to the root CMakeLists.txt (this) file  and README in Solution explorer
-add_custom_target(CMakeRoot SOURCES ${CMAKE_SOURCE_DIR}/CMakeLists.txt ${CMAKE_SOURCE_DIR}/README.md)
-
-# Add renderer2D
-add_subdirectory("renderer2D")
-
-# Add prototype
-add_subdirectory("prototype")
-
-# Add finalProject
-add_subdirectory("finalProject")
-
-# Startup project
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT finalProject)
-```
-
-</details><br>
-
-This creates the .sln and adds the subdirectories to the Visual Studio. 
-
-<details>
-<summary> renderer2D CMake </summary>
-
-```Cmake
-# CMakeList.txt follows same structure as one provided in GAMR3531
-
-cmake_minimum_required(VERSION 3.10...3.29)
-
-set(RENDERER_NAME "renderer2D")
-
-# Library Files
-set (RENDERER_HEADER_FILES
-	"include/core/scene.hpp"
-	"include/components/renderComponent.hpp"
-	"include/components/transformComponent.hpp"
-	"include/rendering/renderer.hpp"
-	"include/windows/window.hpp"
-	"include/renderer2D.hpp"
-)
-
-set (RENDERER_SOURCE_FILES
-	"src/rendering/renderer.cpp"
-	"src/windows/window.cpp"
-)
-
-# Add library target (renderer) and include directory
-add_library(${RENDERER_NAME} ${RENDERER_SOURCE_FILES} ${RENDERER_HEADER_FILES})
-target_include_directories(${RENDERER_NAME} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
-# Visual Studio filters
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES ${RENDERER_SOURCE_FILES})
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "include" FILES ${RENDERER_HEADER_FILES})
-```
-
-</details><br>
-
-Prototype and finalProject are structured identically and only declares "include" and "src" files. However, the CMake for the renderer2D also handles installing dependencies for the project. Examples are ENTT, and tracy. 
-
-<details>
-<summary> Adding dependencies </summary>
-
-```cmake
-# Add external libraries
-include(FetchContent)
-
-find_package(OpenGL REQUIRED)
-
-set(GLM_ENABLE_CXX_20 ON CACHE BOOL "" FORCE)
-set(GLM_BUILD_LIBRARY ON CACHE BOOL "" FORCE)
-
-FetchContent_Declare(
-	glm
-	GIT_REPOSITORY	https://github.com/g-truc/glm.git
-	GIT_TAG 		1.0.1
-)
-
-FetchContent_Declare(
-	glfw 
-	GIT_REPOSITORY	https://github.com/glfw/glfw.git 
-	GIT_TAG			3.4
-)
-set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-
-FetchContent_Declare(
-  glad
-  GIT_REPOSITORY https://github.com/SimonCouplandDMU/DMUGlad.git
-  GIT_TAG        gl4.6_core_ARB_bindless_texure
- )
-
-FetchContent_Declare(tracy
-	GIT_REPOSITORY https://github.com/wolfpld/tracy.git 
-	GIT_TAG v0.13.1
-	GIT_SHALLOW TRUE
-	GIT_PROGRESS TRUE
-)
-
-FetchContent_Declare(entt
-	GIT_REPOSITORY https://github.com/skypjack/entt.git
-	GIT_TAG	v3.13.2
-)
-```
-
-</details><br>
-
-ENTT is a 3rd party library for an entity component system that is used throughout development. Tracy is a profiling application that I plan to utilise to continually optimise this projetc.<br> 
-### Creating a Window and Establishing GLFW Context
-My window variable is a unique pointer to a GLFWwindow and GLFWWinDeleter, a lambda function that acts as the destructor for the window. 
+#### De Montfort Univerity - P2802744
+# 2D Renderer with Demonstration TDD
+## Contents
+- [2D Renderer with Demonstration TDD](#2d-renderer-with-demonstration-tdd)
+  - [Contents](#contents)
+  - [Technical Goals](#technical-goals)
+  - [Technical Risks](#technical-risks)
+  - [Code Style Guidelines](#code-style-guidelines)
+    - [Naming Rules](#naming-rules)
+      - [Indentation](#indentation)
+      - [Iterator Variables](#iterator-variables)
+      - [Static and Member Variables](#static-and-member-variables)
+      - [Whitespace](#whitespace)
+      - [Comments](#comments)
+    - [Variables](#variables)
+    - [Conditionals](#conditionals)
+    - [Classes and Structs](#classes-and-structs)
+  - [External Libraries](#external-libraries)
+  - [How Data Flows](#how-data-flows)
+    - [CPU-Side](#cpu-side)
+    - [GPU-Side](#gpu-side)
+      - [Vertex Shader](#vertex-shader)
+      - [Fragment Shader](#fragment-shader)
+    - [Programmable Vertex Pulling and Bindless Textures](#programmable-vertex-pulling-and-bindless-textures)
+      - [Programmable Vertex Pulling](#programmable-vertex-pulling)
+      - [Bindless Textures](#bindless-textures)
+  - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
+  - [Bibliography](#bibliography)
+## Technical Goals
+*The technical goals are a list of objectives. They define what is expected to achieve in relation to the code, and renderer*
+- Implement a functional 2D renderer using SSBOs, programmable vertex pulling, and bindless textures.
+- Create a 2D platformer as a demonstration for the renderer.
+- Ensure application is well commented and documented.
+## Technical Risks 
+*there are also risks which must not be overlooked. In order to take the risks into account they are written down in the TDD.*
+- CPU vertex buffer and handle buffer could become full.
+- Performance may be negatively impacted by lots of entities on the screen.
+## Code Style Guidelines
+*Being one of the most important of the TDD, in this section are described the code conventions that will be applied during the development of the whole project, in order to have an organized and homogeneous code. The thoroughness of the code style guidelines depends on the programmer and their objectives.*<br>
+Code Style Guidelines constructed to be in line with [C++ Core Guidelines](#bibliography) [1]
+### Naming Rules
+*Explains in which language the code must be, how variables and functions must be named, the use of signs like parentheses and whitespaces or the need of using comments.*
+- Code written in C++.
+- All variable names written in English.
+- Names must not be ambiguous.
+#### Indentation
 ```cpp
-// Managed GLFW window handle. Uses custom deleter to call glfwDestroyWindow.
-	std::unique_ptr<GLFWwindow, GLFWWinDeleter> m_window;
+if (conditional) {
+    //!< Do Something
+}
 ```
+#### Iterator Variables
+- For iterative loops containing a number, use ***i***. For nested loops, use ***j***, and ***k***.
+```cpp
+for (int i = 0; i < num; i++) {
+    //!< Do Something
+}
+```
+- Foreach loops will be favoured where applicable.
+```cpp
+for (thing : things) {
+  //!< Do Something
+}
+```
+#### Static and Member Variables
+- Static variables should be prefixed with ***_s***, and member variables should be prefixed with ***_m***.
+```cpp
+float m_variable;
+static float s_variable;
+```
+#### Whitespace
+- Use to improve readability. Add spaces betweem operators and operands, commas, and semicolons.
+```cpp
+a = (b + c) * d
+```
+``` cpp
+while (true)
+```
+```cpp
+aFunction(param1, param2, param3)
+```
+```cpp
+for (int i = 0; i < num; i++)
+```
+#### Comments
+*Comments should follow [Doxygen Commenting syntax](#bibliography) [2]*
+- File names should be commented as such
+```cpp
+/** @file file.cpp */
+```
+- Same line comments look as followed
+```cpp 
+if (a = b) {
+    c++ //!< Iterates c
+}
+```
+- Comment blocks are done and annotated with
 ```cpp
 /**
- * @brief Unique pointer deleter type for managing GLFWwindow lifetime.
- *
- * This type can be used with `std::unique_ptr<GLFWwindow, GLFWWinDeleter>`
- * to ensure `glfwDestroyWindow` is called when the wrapper is destroyed.
+ * @brief
+ * @details
+ * @param
  */
-using GLFWWinDeleter = decltype(
-	[](GLFWwindow* window) {
-		glfwDestroyWindow(window);
-	});
 ```
-The properties of the window, e.g. size and title, are stored in a struct called ```WindowProperties```. This is passed into one of the three main functions in the Window class, ```openWindow()```. The other two relevant functions are ```initWindow()``` and ```update()```. ```initWindow()``` is responsible for configuring and setting up GLFW version, hints, and initialising GLFW with ```glfwInit()```. The ```openWindow()``` creates a window and sets it to the current GLFW context using ```glfwMakeContextCurrent()```. While inside this function I also check that GLAD has been correctly initalised. Finally, ```update()``` polls events with ```glfwPollEvents()``` and swaps buffers with ```glfwSwapBuffers()```. This is done once per frame with deltaTime and a ```tick()``` function.<br>
-
-<details>
-<summary> WindowProperties</summary>
-
+### Variables
+*Explains how to manage the variables, how to declare and initialize them and whether to declare them inside public, protected or private part when using classes or structs.*
+- Will be defined as public when they are to be accessed by a class that the class it is apart of does not inherit from.
+- Will be defined as private when they are to only be accessed inside its class.
+- Will be defined as protected when they are to be accessed by members that the class inherits from.
+### Conditionals
+*Describes how to manage conditionals, whether to separate the if line from the functions inside the conditional or to put everything in the same line, when to use scopes {} or if it is preferred a conditional with operators or without them.*
+Conditionals should be structured as:
 ```cpp
- /**
-  * @brief Configuration properties used when creating a window.
-  *
-  * Populate an instance of this struct and pass it to `Window::openWindow()`
-  * to control title, size and fullscreen / resizability behavior.
-  */
-struct WindowProperties {
-	// Window title string (null-terminated C string).
-	const char* title{ "" };
-	// Window size in pixels (width, height).
-	glm::ivec2 size{ 800, 600 };
-	// Whether the window can be resized by the user.
-	bool isResizeable{ true };
-	// Whether the window should be created fullscreen.
-	bool isFullscreen{ false };
+if (thing) {
 
-	WindowProperties() = default;
+}
+```
+Rather than:
+``` cpp
+if (thing == true)
+```
+### Classes and Structs 
+*It is basically a convention of when to use classes and when structs and how to write the elements inside them.*
+- Class names should always be capitalised.
+- Use structs when class could be broken down to a data structure.
+```cpp
+Class Something {
+public:
+    Something()
+    ~Something()
+    void publicFunction()
+    float publicVariable{ 0.f };
+private:
+    void privateFunction();
+private:
+    float privateVariable{ 0.f };
+}
+```
+- Variables of classes and structs should be orgainised with alignment in mind.
+## External Libraries 
+This project uses the following external libraries:
+- [glm](#bibliography) [3]
+- [glfw](#bibliography) [4]
+- [GLAD](#bibliography) [5]
+- [tracy](#bibliography) [6]
+- [ENTT](#bibliography) [7]
+- [STB](#bibliography) [8]
+- [ImGui](#bibliography) [9]
+## How Data Flows
+### CPU-Side
+Before accumilating data from the scene, space is reserved in the CPU-side vertex and texture handle buffers and empty SSBOs are created. 
+```cpp
+/** Vertex data SSBO setup */
+m_cpuVertBuffer.reserve(s_vertexCapacity);
+glCreateBuffers(1, &m_vertSsboID);
+glNamedBufferStorage(m_vertSsboID, sizeof(Vertex) * m_cpuVertBuffer.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
+```
+```cpp
+m_textureHandles.reserve(s_textureCapacity);
+glCreateBuffers(1, &m_texSsboID);
+glNamedBufferStorage(m_texSsboID, sizeof(uint64_t) * m_textureHandles.capacity(), nullptr, GL_DYNAMIC_STORAGE_BIT);
+glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
+```
+Below is a representation of what the buffers would look like before being populated: 
+| idx | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| --- | --- | --- | --- |
+| **0** | *empty* | *empty* | *empty* |
+| **1** | *empty* | *empty* | *empty* |
+| **2** | *empty* | *empty* | *empty* |
+| **3** | *empty* | *empty* | *empty* |
+| **...** | *empty* | *empty* | *empty* |
+| **8191** | *empty* | *empty* | *empty* |
 
-	/**
-	 * @brief Construct a WindowProperties instance with explicit values.
-	 * @param newTitle Null-terminated C string for the window title.
-	 * @param s Initial window size as glm::ivec2(width, height).
-	 * @param resizeable If true, the window will be resizable.
-	 * @param fullscreen If true, the window will be created fullscreen.
-	 */
-	WindowProperties(const char* newTitle, glm::ivec2 s, bool resizeable, bool fullscreen) :
-		title(newTitle),
-		size(s),
-		isResizeable(resizeable),
-		isFullscreen(fullscreen)
-	{}
+| idx | Texture Handle [64 bytes] | 
+| --- | --- |
+| **0** | *empty* | 
+| **1** | *empty* | 
+| **2** | *empty* | 
+| **3** | *empty* |
+| **...** | *empty* |
+| **4095** | *empty* |
+
+In the scene, the vertex data and texture handles of render components are generated. With the buffers populated, this a representation of what the buffers now look like:
+```cpp
+glm::vec4 m_defaultColour{ glm::vec4(1.0) }; //!< Default colour for vertices
+```
+```cpp
+glm::vec2 quadVertices[] = {
+	{-0.25f, -0.3f},	//!< Bottom-left
+	{0.25f, -0.3f},		//!< Bottom-right
+	{-0.25f, 0.3f},		//!< Top-left
+	{0.25f, 0.3f}		//!< Top-right
 };
 ```
+| idx | Colour [16bytes] | Position [8 bytes] | UV [8 bytes] |
+| --- | --- | --- | --- |
+| **0** | m_defaultColour | quadVertices | { 1.f, 1.f }, { 1.f, 0.f }, { 0.f, 1.f }, { 0.f, 0.f } |
+| **1** | *empty* | *empty* | *empty* |
+| **2** | *empty* | *empty* | *empty* |
+| **3** | *empty* | *empty* | *empty* |
+| **...** | *empty* | *empty* | *empty* |
+| **8191** | *empty* | *empty* | *empty* |
 
-</details>
-<details>
-<summary> initWindow() </summary>
+| idx | Texture Handle [64 bytes] | 
+| --- | --- |
+| **0** | quadHandle | 
+| **1** | *empty* | 
+| **2** | *empty* | 
+| **3** | *empty* |
+| **...** | *empty* |
+| **4095** | *empty* |
 
+Once the process has finished, an instanced draw call is issued to send the data to the GPU. This will occur in two situations: 
+- All the data from the entities has been added to the buffers.
+- The buffers have reached capacity and need to be flushed.
 ```cpp
- /**
-  * @brief Initialize the underlying window subsystem (GLFW).
-  *
-  * Configures GLFW and sets the OpenGL context hints used when creating
-  * the window. This must be called before `openWindow()`.
-  */
-void Window::initWindow() {
+void Renderer::flush() {
 
-	if (!glfwInit()) {
-		throw std::runtime_error("Failed to initialise GLFW");
-	}
+	glNamedBufferSubData(m_vertSsboID, 0, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data());
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_vertSsboID); //!< Bind VBO to SSBO binding point 0 for shader access
 
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glNamedBufferSubData(m_texSsboID, 0, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data());
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_texSsboID); //!< Bind VBO to SSBO binding point 1 for shader access
+
+	/** Bind VAO */
+	glBindVertexArray(m_vaoID);
+
+	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_cpuVertBuffer.size() / 4); //!< Draw the quads using instanced rendering
 }
 ```
-
-</details>
-<details>
-<summary> openWindow() </summary>
-
+### GPU-Side 
+#### Vertex Shader
+With the data now on the GPU, the vertex shader pulls through the per vertex data using programmable vertex pulling per instance. Much like on the CPU, the vertex data is stored in a struct. 
 ```cpp
-/**
- * @brief Create and open a GLFW window using the provided properties.
- *
- * Allocates the GLFW window and stores it in the managed unique_ptr with
- * a custom deleter. Sets the OpenGL context current on the created window,
- * registers the `Window` instance as the GLFW user pointer and installs a
- * close-callback which sets the internal close flag.
- *
- * @param properties WindowProperties describing title, size and mode.
- */
-void Window::openWindow(WindowProperties& properties) {
-	m_window = std::unique_ptr<GLFWwindow, GLFWWinDeleter>(glfwCreateWindow(properties.size.x, properties.size.y, properties.title, nullptr, nullptr));
-
-	if (m_window == nullptr) {
-		glfwTerminate();
-		throw std::runtime_error("Failed to create window");
-	}
-	glfwMakeContextCurrent(m_window.get());
-
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-		std::cout << "Failed to initialize GLAD" << std::endl;
-
-	glfwSwapInterval(0);
-
-	std::cout << "Version" << glGetString(GL_VERSION) << std::endl;
-
-	glfwSetWindowUserPointer(m_window.get(), static_cast<void*>(this));
-
-	glfwSetWindowCloseCallback(m_window.get(),
-		[](GLFWwindow* window)
-		{
-			Window* win = static_cast<Window*>(glfwGetWindowUserPointer(window));
-			win->m_shouldClose = true;
-		}
-	);
-}
-```
-
-</details>
-<details>
-<summary> update() </summary>
-
-```cpp
-/**
- * @brief Perform a single frame update for the window.
- *
- * Polls pending events, swaps the front and back buffers for the OpenGL
- * context and updates per-frame timing via `tick()`.
- */
-void Window::onUpdate() {
-	float timestep = m_deltaTime;
-	glfwPollEvents();
-	glfwSwapBuffers(m_window.get());
-	tick();
-}
-```
-
-</details>
-<details>
-<summary> tick() </summary>
-
-```cpp
-/**
- * @brief Update internal timing values for the current frame.
- *
- * Reads the global GLFW time and computes `m_deltaTime` as the difference
- * from the previous frame time. Updates `m_lastFrame` for the next tick.
- */
-void Window::tick() {
-	m_currentFrame = glfwGetTime();
-	m_deltaTime = m_currentFrame - m_lastFrame;
-	m_lastFrame = m_currentFrame;
-}
-```
-
-</details><br>
-
-An addition function that is important for stopping the window from closing immediately upon open is an inline function called ```shouldClose()``` which return the boolean m_shouldClose.
-```cpp
-	/**
-	 * @brief Query whether the window has requested to close.
-	 * @return True if the window should close, false otherwise.
-	 */
-	inline bool shouldClose() { return m_shouldClose; }
-``` 
-<br> Application.cpp and application.hpp are responsible for initialising and running the program. The ```init()``` function defines the parameters for the window, initialises and opens it, and marks the application as running. To expand further, it does this using the ```WindowProperties``` struct we declared in Window.hpp and a instanced variable of Window ```m_window;```. Using this variable, we can call the functions inside the window class that are needed to initialise and open the application. 
-
-<details>
-<summary> init() </summary>
-
-```cpp
- /**
-  * @brief Initialize the demo application.
-  *
-  * Configures window properties (title, size, resizability), initializes
-  * the platform window subsystem and opens the application window.
-  * After successful initialization, sets the internal running flag so
-  * the main loop in `run()` will execute.
-  */
-void Application::init() {
-	// Configure window properties
-	WindowProperties winProp;
-	winProp.title = "Demo Project";
-	winProp.size = glm::ivec2(1024, 800);
-	winProp.isResizeable = false;
-
-	// Initialize window subsystem and open the window with configured properties
-	m_window.initWindow();
-	m_window.openWindow(winProp);
-	// Mark the application as running
-	m_isRunning = true;
-}
-```
-
-</details><br>
-
-The next function in application.cpp is ```run()``` which contains a while loop that keeps the render window open for as long as ```m_isRunning``` is true. Inside of this loop is ```m_window.update()```. For more details on what the function does, go to the section where I discuss setting up the render window.
-
-<details>
-<summary> run() </summary>
-
-```cpp
-/**
- * @brief Run the application's main loop.
- *
- * Repeatedly polls window events and updates the window until a close
- * request is detected. When `m_window.shouldClose()` returns true, the
- * loop exits and the application will stop running.
- */
-void Application::run() {
-	while (m_isRunning) {
-		// Exit when the window requests close
-		m_isRunning = !m_window.shouldClose();
-		// Perform per-frame update (event polling, swap buffers, etc.)
-		m_window.onUpdate();
-	}
-	glfwTerminate();
-}
-```
-
-</details>
-
-<br>Finally, main.cpp acts as an entry point and simply initialises and runs the project using an instance of demo to call the required functions.
-```cpp
-#pragma once
-#include "application.hpp"
-
-/**
- * @file main.cpp
- * @brief Program entry point for the application.
- *
- * Creates a `Application` instance, initializes subsystems and
- * enters the application's main loop.
- */
-
- /**
-  * @brief Application entry point.
-  *
-  * Constructs the `Application` object, calls `init()` to prepare required
-  * resources (window, renderer, etc.) and then calls `run()` to execute
-  * the main loop until the application exits.
-  *
-  * @return Exit code (0 indicates successful execution).
-  */
-int main() {
-
-	Application app;
-	app.init();
-	app.run();
-
-	return 0;
-}
-```
-### Drawing Quads
-***TLDR - When referencting programmable vertex pulling in this documentation, It will be abreviated to pvp for consiseness. This is not to be confused with player versus player.*** <br>
-For the sake of testing and furthering my understanding, I drew quads with a VBO, pvp, and a combination of pvp and bindless textures. The renderer will use the latter of the three as it still maintains the same functionality as the other two on top of rendering textures.<br>
-
-#### Textured Quads with SSBOs and PVP
-To begin, I define the quad vertices in the header for use later when I pack the data into an SSBO.
-```cpp
-glm::vec2 m_quadVertices[4] {
-		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
-		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
-		glm::vec2(-0.25f, 0.3f),	//!< Top-left
-		glm::vec2(0.25f, 0.3f)	//!< Top-right
-	};
-```
-Next, I define a struct for the vertices and create a vector of struct that I'll populate with the vertex data to be read by the shader.
-```cpp
+// Struct for Vertex GPU-side
 struct Vertex {
-	glm::vec4 colour; //!< RGBA colour of the vertex
-	glm::vec2 position; //!< Position of the vertex in 2D space
-	glm::vec2 uv; //!< Texture coordinates for the vertex
-	// uint64_t padding; //!< Padding to ensure the struct is 32 bytes in size for std430 layout in shaders
+	vec4 colour;
+	float position[2];
+	float uv[2];
 };
 ```
+Inside the Vertex shader are functions to construct the position and UV vectors that will then be accessed via an index.
 ```cpp
-std::vector<Vertex> m_cpuVertBuffer; //!< Stores vertex data passed in from SSBO
+vec2 getPosition(int idx) {
+	return vec2(vertices[idx].position[0], vertices[idx].position[1]);
+}
 ```
-The setup for the texture handle SSBO is the same as for the vertex data with the exception being, I'm not defining a struct but instead just creating a vector of uint64s that will be read by the fragment shader as Sampler2Ds. 
 ```cpp
-std::vector<uint64_t> m_textureHandles; //!< Stores texture handles for bindless textures
+vec2 getUV(int idx) {
+	return vec2(vertices[idx].uv[0], vertices[idx].uv[1]);
+}
 ```
-With the setup done, I construct the quad in the Renderer class constructor. This includes:
-- Looping through each vertex and populating each vertex with their associated colour, position, and UV. 
-- Create the VAO and VBO for the quad.
-- Bind VBO to an SSBO at location 0. 
-- Create the texture and get its handle.
-- Make the texture handle the resident texture handle.
-- Push the handle back into the handle vector and construct VBO and SSBO at location 1.
-
-<details>
-<summary> Renderer CTor </summary>
-
 ```cpp
-	glViewport(0, 0, 1024, 800); //!< Set viewport to match window dimensions
-	
-	/************************************
-	 * Vertex data SSBO setup
-	 ***********************************/
-
-	glm::vec2 uvs[] = {
-		glm::vec2(-0.25f, -0.3f),	//!< Bottom-left
-		glm::vec2(0.25f, -0.3f),	//!< Bottom-right
-		glm::vec2(-0.25f, 0.3f),	//!< Top-left
-		glm::vec2(0.25f, 0.3f)		//!< Top-right
-	};
-
-	/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
-	for (int i = 0; i < 4; i++) { //!< Only working with quads so4 vertices
-		m_cpuVertBuffer.push_back({
-			.colour = m_defaultColour,
-			.position = m_quadVertices[i],
-			.uv = uvs[i],
-		});
-	}
-
-	GLuint quadVao; //!< Create VAO
-	glCreateVertexArrays(1, &quadVao);
-	glBindVertexArray(quadVao);
-
-	GLuint dataVertices; //!< Create VBO for vertices
-	glCreateBuffers(1, &dataVertices);
-	glNamedBufferStorage(dataVertices, sizeof(Vertex) * m_cpuVertBuffer.size(), (const void*)m_cpuVertBuffer.data(), GL_DYNAMIC_STORAGE_BIT);
-
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, dataVertices); //!< Bind VBO to SSBO binding point 0 for shader access
-
-	/************************************
-	 * Texture handle SSBO setup
-	 ***********************************/
-
-	GLuint texture;
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	/** Setting texture parameters */
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-	int width = 512;
-	int height = 512;
-	int channels = 4;
-
-	/** Load data of texture */
-	unsigned char* data = stbi_load("./assets/textures/missing_texture.png", &width, &height, &channels, 4);
-	if (data) {
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else {
-		throw std::runtime_error("Failed to load texture");
-	}
-	stbi_image_free(data);
-
-	GLuint64 handle = 0;
-	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures (not used in shader yet)
-	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access (not used in shader yet)
-	m_textureHandles.push_back(handle); //!< Store texture handle for later use (not used in shader yet)
-
-	GLuint dataHandles;
-	glCreateBuffers(1, &dataHandles);
-	glNamedBufferStorage(dataHandles, sizeof(uint64_t) * m_textureHandles.size(), (const void*)m_textureHandles.data(), 0);
-
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, dataHandles);
-
-	// glClearColor(0.f, 0.f, 0.1f, 1.f); //!< Set clear color to a dark blue shade
-	glClear(GL_COLOR_BUFFER_BIT); //!< Clear the screen to prepare for rendering
-
-	drawTexturedQuad(); //!< Draw a textured quad using the vertex data stored in the GPU-side SSBO, with texture coordinates and texture handle
+int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
 ```
+***Vertex SSBO***
+|idx | Colour | Position | UV  |
+| --- | --- | --- | --- |
+| **0** | {1.f, 1.f, 1.f, 1.f} | -0.25 | 1.0 |
+| **1** | *empty* | -0.3 | 1.0 |
+| **2** | *empty* | 0.25 | 1.0 |
+| **3** | *empty* | -0.3 | 0.0 |
+| **4** | *empty* | -0.25 | 0.0 |
+| **5** | *empty* | 0.3 | 1.0 |
+| **6** | *empty* | 0.25 | 0.0 |
+| **7** | *empty* | 0.3 | 0.0 |
+| **...** | *empty* | *empty* | *empty* |
+| **8095** | *empty* | *empty* | *empty* |
 
-</details>
+The colour, UVs, and Instance IDs are then passed to fragment shader for bindless textures.
+```glsl
+out vec2 aUV;
+out vec4 aCol;
+flat out int fsInstance; // Needed to select which texture 
+```
+#### Fragment Shader
+The populated texture handle SSBO looks as followed: <br><br>
+***Texture Handle SSBO***
+| idx | TexHandle |
+| --- | --- |
+| **0** | 0 |
+| **1** | 64 |
+| **2** | *empty* |
+| **...** | *empty* |
+| **4095** | *empty* |
 
+The texture handles are stored as Sampler2Ds which are equivalent to uint64_t.
+```cpp
+layout (std430, binding  = 1) readonly buffer handlesSSBO {
+	sampler2D textureHandles[];
+};
+```
+As I am using bindless textures, an extension needs to be included at the top of both my vertex and fragment shader. Below is the line that is required for bindless textures to be used:
+```glsl
+#extension GL_ARB_bindless_texture : require
+```
+***NOTE: I have a default white texture that enables coloured quads as the texture is simply multiplied by a colour. This also enables me to tint textures if that were something I wanted.***<br><br>
+With that all set up correctly, its a case of colouring the fragments based on the texture and/or colour that is passed in. The coloured fragments are then rendererd to the screen.
+### Programmable Vertex Pulling and Bindless Textures
+*Programmable Vertex Pulling and Bindless Textures have their benefits and drawbacks over their alternatives.  This section goes through my reasoning for choosing them*
+#### Programmable Vertex Pulling
+The alternative to using programmable vertex pulling as SSBOs is to use VBOs. Both have their use cases but I found SSBOs more versatile and better suited for my use case. Specifically for a 2D renderer, using SSBOs and PVP made more sense for the following reasons:
+| Feature | VAO/VBO | SSBO (Programmable Vertex Pulling) |
+| --- | --- | --- |
+| *Flexability* | Low - Strict layout | High - Custom struct handling |
+| *Setup* | VAO/VBO management | Low (Buffer Binding) |
+| *Memory* | Higher - Stores every vertex | Lower - Stores minimal data, calculates rest |
+| *Performance* | High (Dedicated Hardware) | High (Modern GPUs) |
+| *Best For* | Thousands of simple, static, <br>or dynamic sprites | Large-scale 2D, dense tilemaps, particles, <br>and post-processing |
 
----
-### TO-DO List
-- [x] Write up project intentions.
-- [x] Write up CMake Documentation.
-- [x] Document Window Generation and GL context code.
-- [x] Document main loop implementation.
-- [] Document textured quad with SSBOs and pvp.
-- [] Document scene creation and structure.
-- [] Document Renderer class.
----
+- Can pack any data  structure into an SSBO and manually unpack it in GLSL.
+- Enabes storing data per instance rather than per vertex using ***gl_InstanceID*** and ***gl_VertexID***.
+- Batch rendering easier and more performant.
+
+Though I consider it the better option, it does come with its down sides:
+- SSBOs were introduced in GLSL Version #430 meaning more modern hardware is required to make use of it.
+- Can be sometimes slower on older hardware or specific vendors.
+#### Bindless Textures
+Using bindless textures as oppose to using texture slots enables me to have as close to as many textures as I'd like as possible and means I don't have to manage texture slots in the instance I go above the default 32 slots. Given I will be working with tilemaps and spritesheets, I view that as a neccessity as I'd very quicky fill up the 32 texture slots. However, bindless textures aren't without their downsides:
+- Unable to debug renderer with applications such as RenderDoc as bindless textures are not supported.
+- Bindless textures have to be enabled via an extension in GLSL meaning they are not natively supported.
+- Following on from the previous point, bindless textures may not be supported by specific vendors.
+## Code Orgainisation Overview (UML)
+*The UML offers a general outlook of the structure the code will have and the inheritance relation between its classes. UML diagrams show the functions and the variables included in each module. It is a guide used to see the whole picture of the code.*
+
+![Figure 1][UML.png]
+- UML diagram was created using [draw.io](#bibliography) [10]
+- [Guide used to create UML](#bibliography) [11]
+## Bibliography
+*Citations are done using the APA 7 style.*
+- [1] C++ Core Guidelines. (n.d.). Isocpp.github.io. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
+- [2] Doxygen Manual: Documenting the code. (n.d.). Www.doxygen.nl. https://www.doxygen.nl/manual/docblocks.html
+- [3] g-truc. (2025). GitHub - g-truc/glm: OpenGL Mathematics (GLM). GitHub.
+https://github.com/g-truc/glm.git
+- [4] glfw. (2024, February 23). GitHub - glfw/glfw: A multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input. GitHub. https://github.com/glfw/glfw.git
+- [5] SimonCouplandDMU. (2025, April 4). GitHub - SimonCouplandDMU/DMUGlad: Glad for use in DMU C++ modules. GitHub. https://github.com/SimonCouplandDMU/DMUGlad.git
+- [6] wolfpld. (2025, December 11). GitHub - wolfpld/tracy: Frame profiler. GitHub. https://github.com/wolfpld/tracy.git
+- [7] skypjack. (2025, November 20). GitHub - skypjack/entt: Gaming meets modern C++ - a fast and reliable entity component system (ECS) and much more. GitHub. https://github.com/skypjack/entt.git
+- [8] nothings. (2025). GitHub - nothings/stb: stb single-file public domain libraries for C/C++. GitHub. https://github.com/nothings/stb.git
+- [9] ocornut. (2019, December 6). ocornut/imgui. GitHub. https://github.com/ocornut/imgui
+- [10] draw.io. (2025). Flowchart Maker & Online Diagram Software. App.diagrams.net. https://app.diagrams.net/
+- [11] Visual Paradigm. (2024). UML Class Diagram Tutorial. Visual-Paradigm.com. https://www.visual-paradigm.com/guide/uml-unified-modeling-language/uml-class-diagram-tutorial/
+
+[UML.png]: UML.png
