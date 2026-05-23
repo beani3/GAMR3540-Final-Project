@@ -2,6 +2,7 @@
 #include <glm/glm.hpp>
 #include <rendering/Renderer.hpp>
 #include <rendering/camera.hpp>
+#include <box2d/box2d.h>
 
 /**
  * @file prototype.hpp
@@ -76,4 +77,7 @@ private:
 
 	/** @brief Default OpenGL texture id loaded at startup. */
 	GLuint m_defaultTexture{ 0 };
+
+	b2WorldDef m_worldDef;
+	b2WorldId m_worldID;
 };

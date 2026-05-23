@@ -9,6 +9,7 @@
 #include "prototype.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
+#include <components/physicsComponent.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <core/input.hpp>
 #include <iostream>
@@ -20,6 +21,9 @@
  * initial demo scene by calling generateLevel().
  */
 Prototype::Prototype() {
+
+	m_worldDef = b2DefaultWorldDef();
+	m_worldID = b2CreateWorld(&m_worldDef);
 
 	TextureDescription defaultTexDesc = {
 		.src = "./assets/textures/default_texture.png",
@@ -62,10 +66,7 @@ void Prototype::onRender() {
  * computed correctly for the next frame.
  */
 void Prototype::onUpdate() {
-
-
-	handleInput();
-	
+	handleInput();	
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
@@ -115,6 +116,21 @@ void Prototype::generateLevel() {
 		transformComp.rotation = glm::radians(0.f);
 		transformComp.scale = glm::vec2(1.5f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+
+		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_quad);
+
+		physicsComp.bodyDef = b2DefaultBodyDef();
+		physicsComp.bodyDef.type = b2_dynamicBody;
+		physicsComp.bodyDef.position = { pos.x, pos.y };
+		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
+
+		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
+
+		physicsComp.shapeDef = b2DefaultShapeDef();
+		physicsComp.shapeDef.density = 1.f;
+		physicsComp.shapeDef.material.friction = 0.f;
+
+		b2CreatePolygonShape(physicsComp.id, &physicsComp.shapeDef, &rigidBody);
 	}
 
 	m_quad2 = m_scene.create();
@@ -137,6 +153,21 @@ void Prototype::generateLevel() {
 		transformComp.rotation = glm::radians(45.f);
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+
+		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_quad2);
+
+		physicsComp.bodyDef = b2DefaultBodyDef();
+		physicsComp.bodyDef.type = b2_dynamicBody;
+		physicsComp.bodyDef.position = { pos.x, pos.y };
+		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
+
+		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
+
+		physicsComp.shapeDef = b2DefaultShapeDef();
+		physicsComp.shapeDef.density = 1.f;
+		physicsComp.shapeDef.material.friction = 0.f;
+
+		b2CreatePolygonShape(physicsComp.id, &physicsComp.shapeDef, &rigidBody);
 	}
 
 	m_cameraEntt = m_scene.create();
