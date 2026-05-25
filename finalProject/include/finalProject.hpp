@@ -40,8 +40,10 @@ private:
 	float m_currentFrame{ 0.f };
 	float m_lastFrame{ 0.f };
 
+	float m_speed{ 0.f };
+
 	/** Physics simulation variables */
-	float m_bounds{ 1.f };
+	float m_bounds{ 0.7f };
 	int m_subStep{ 0 };
 
 	GLuint m_defaultTexture{ 0 }; //!< Default texture 

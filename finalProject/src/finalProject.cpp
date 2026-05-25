@@ -45,19 +45,14 @@ void FinalProject::onUpdate() {
 	m_subStep = 4;
 	b2World_Step(m_worldID, m_deltaTime, m_subStep);
 
-	//auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
-	//glm::vec2 pos = glm::vec2(b2Body_GetPosition(physicsComp.id).x, b2Body_GetPosition(physicsComp.id).y);
-	//std::cout << "x: " << pos.x << " y: " << pos.y << std::endl;
-
 	handleInput();
-
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
 void FinalProject::generateLevel() {
 	
 	b2BodyDef groundDef = b2DefaultBodyDef();
-	groundDef.position = { 0.f, -2.75f };
+	groundDef.position = { 0.f, -1.5f };
 	b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
 	b2Polygon groundBox = b2MakeBox(50.f, 1.f);
 	b2ShapeDef groundShapeDef = b2DefaultShapeDef();
@@ -77,27 +72,28 @@ void FinalProject::generateLevel() {
 
 		renderComp.textureHandle = m_defaultTextureHandle;
 
-		auto& transformComp = m_scene.emplace<TransformComponent>(m_player);
-
-		transformComp.translation = glm::vec2(0.f, 0.75f);
-		transformComp.rotation = glm::radians(0.f);
-		transformComp.scale = glm::vec2(1.f);
-		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
-
 		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_player);
 
 		physicsComp.bodyDef = b2DefaultBodyDef();
 		physicsComp.bodyDef.type = b2_dynamicBody;
-		physicsComp.bodyDef.position = { pos.x, pos.y };
+		physicsComp.bodyDef.position = { 0.f, 0.5f };
 		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
 
 		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
 
 		physicsComp.shapeDef = b2DefaultShapeDef();
 		physicsComp.shapeDef.density = 1.f;
-		physicsComp.shapeDef.material.friction = 0.f;
+		physicsComp.shapeDef.material.friction = 0.3f;
 
 		b2CreatePolygonShape(physicsComp.id, &physicsComp.shapeDef, &rigidBody);
+
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_player);
+
+		b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
+		transformComp.translation = glm::vec2(bodyPos.x, bodyPos.y);
+		transformComp.rotation = glm::radians(0.f);
+		transformComp.scale = glm::vec2(1.f);
+		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
 
 	m_cameraEntt = m_scene.create();
@@ -108,6 +104,7 @@ void FinalProject::handleInput() {
 
 	auto& transformComp = m_scene.get<TransformComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
+	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
 
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_A)) {
@@ -124,36 +121,21 @@ void FinalProject::handleInput() {
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
-	m_velocity = inputVec * 1.0f * m_deltaTime;
-	transformComp.translation += m_velocity;
+	m_speed = 200.f;
+	b2Vec2 velocity = { inputVec.x * m_speed * m_deltaTime, b2Body_GetLinearVelocity(physicsComp.id).y };
+	b2Body_SetLinearVelocity(physicsComp.id, velocity);
+	b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
 
+	transformComp.translation = { bodyPos.x, bodyPos.y };
 	transformComp.recalc();
-	
-	if (transformComp.translation.x - renderComp.halfExtent.x * 2.f > m_bounds) {
-		cameraTransform.translation = glm::vec2(m_bounds + 2.f, 0.f); //!< Lerp between current and new camera position
-		m_bounds += 3.f; //!< +3 as its world space screen width and split into thirds.
 
-		/**
-		 * (-1, 1) --- (0, 1) --- (1, 1)
-		 *   |			 |			 |
-		 *	 |			 |			 |
-		 *	 |			 |			 |
-		 * (-1, 0) --- (0, 0) --- (1, 0)
-		 *   |			 |			 |
-		 *   |			 |			 |
-		 *   |			 |			 |
-		 * (-1, -1) -- (0, -1) -- (1, -1)
-		 */
+	if (transformComp.translation.x - renderComp.halfExtent.x  > m_bounds) {
+		cameraTransform.translation = glm::vec2(m_bounds, 0.f);
 	}
 
 	m_camera.updateView(cameraTransform.transform);
-	cameraTransform.recalc();
-
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
-
-	GLuint projLoc = glGetUniformLocation(m_renderer.getShaderID(), "projection");
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
 }
 
 void FinalProject::tick() {
