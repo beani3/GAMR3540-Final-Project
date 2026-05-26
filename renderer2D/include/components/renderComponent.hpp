@@ -26,6 +26,8 @@ struct RenderComponent {
 	 */
 	glm::vec2 pos;
 
+	glm::vec2 u{ 0.f, 1.f };
+	glm::vec2 v{ 0.f, 1.f };
 	/**
 	 * @brief Half the width and height of the quad.
 	 *

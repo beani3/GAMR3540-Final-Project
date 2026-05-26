@@ -1,3 +1,4 @@
+#include "windows/window.hpp";
 #include "core/input.hpp"
 
 bool InputSystem::isKeyPressed(int key) const {
@@ -19,6 +20,11 @@ bool InputSystem::isKeyHeld(int key) const {
 		return false; //!< Key not found, treat as not held
 	}
 	return m_keyStates.at(key) == GLFW_REPEAT;
+}
+
+bool InputSystem::isKeyPressedPoll(int key) const
+{
+	return glfwGetKey(m_rawWinPtr->getGLFWwindow(), key) == GLFW_PRESS;
 }
 
 //!< Implement move function here rather than in prototype

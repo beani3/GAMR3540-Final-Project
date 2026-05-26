@@ -10,7 +10,7 @@
 FinalProject::FinalProject() {
 	
 	m_worldDef = b2DefaultWorldDef();
-	m_worldDef.gravity = {0.0f, -1.f};
+	m_worldDef.gravity = {0.0f, -9.81f};
 	m_worldID = b2CreateWorld(&m_worldDef);
 	
 	TextureDescription defaultTexDesc = {
@@ -27,7 +27,7 @@ FinalProject::FinalProject() {
 
 	float aspectRatio = 1024.f / 800.f; //!< Assuming a fixed window size for orthographic projection
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
-	m_camera.projection = glm::ortho(-aspectRatio, aspectRatio, -1.f, 1.f);
+	m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
 
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
@@ -45,6 +45,14 @@ void FinalProject::onUpdate() {
 	m_subStep = 4;
 	b2World_Step(m_worldID, m_deltaTime, m_subStep);
 
+	auto& transformComp = m_scene.get<TransformComponent>(m_player);
+	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
+
+	b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
+	transformComp.translation = { bodyPos.x, bodyPos.y };
+	transformComp.recalc();
+
+	moveCamera();
 	handleInput();
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
@@ -102,37 +110,48 @@ void FinalProject::generateLevel() {
 
 void FinalProject::handleInput() {
 
-	auto& transformComp = m_scene.get<TransformComponent>(m_player);
-	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
-	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
 
-	if (InputSystem::get().isKeyPressed(GLFW_KEY_A)) {
-		inputVec.x -= 1.0f;
+	glm::vec2 targetVel = { 0.f, 0.f };
+	float speed = 2.f;
+
+	bool keyPressed{ false };
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A)) {
+		targetVel.x -= speed;
+		keyPressed = true;
 	}
-	else if (InputSystem::get().isKeyReleased(GLFW_KEY_A)) {
-		inputVec.x += 1.0f;
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D)) {
+		targetVel.x += speed;
+		keyPressed = true;
 	}
-	if (InputSystem::get().isKeyPressed(GLFW_KEY_D)) {
-		inputVec.x += 1.0f;
-	}
-	else if (InputSystem::get().isKeyReleased(GLFW_KEY_D)) {
-		inputVec.x -= 1.0f;
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.4f), true);
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
-	m_speed = 200.f;
-	b2Vec2 velocity = { inputVec.x * m_speed * m_deltaTime, b2Body_GetLinearVelocity(physicsComp.id).y };
-	b2Body_SetLinearVelocity(physicsComp.id, velocity);
-	b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
+	auto b2Vel = b2Body_GetLinearVelocity(physicsComp.id);
+	targetVel.y = b2Vel.y;
+	glm::vec2 dv = targetVel - glm::vec2(b2Vel.x, b2Vel.y);
+	glm::vec2 a = dv / m_deltaTime;
+	
+	glm::vec2 force = a * b2Body_GetMass(physicsComp.id);
+	b2Vec2 f(force.x, force.y);
 
-	transformComp.translation = { bodyPos.x, bodyPos.y };
-	transformComp.recalc();
+	if(keyPressed) b2Body_ApplyForceToCenter(physicsComp.id, f, true);
+}
 
-	if (transformComp.translation.x - renderComp.halfExtent.x  > m_bounds) {
-		cameraTransform.translation = glm::vec2(m_bounds, 0.f);
+void FinalProject::moveCamera() {
+	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
+	auto& renderComp = m_scene.get<RenderComponent>(m_player);
+	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
+
+	if (b2Body_GetPosition(physicsComp.id).x - renderComp.halfExtent.x > m_bounds) {
+		cameraTransform.translation += glm::vec2(10.f, 0.f);
+		cameraTransform.recalc();
+		m_bounds += 10.f;
 	}
-
+	std::cout << "x: " << b2Body_GetPosition(physicsComp.id).x - renderComp.halfExtent.x << " bounds: " << m_bounds << std::endl;
+	
 	m_camera.updateView(cameraTransform.transform);
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader

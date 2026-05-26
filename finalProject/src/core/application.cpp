@@ -1,4 +1,5 @@
 #include "core/application.hpp"
+#include <core/input.hpp>
 
 /**
  * @file application.cpp
@@ -26,6 +27,7 @@ void Application::init() {
 	// Initialize window subsystem and open the window with configured properties
 	m_window.initWindow();
 	m_window.openWindow(winProp);
+	InputSystem::get().m_rawWinPtr = &m_window;
 	m_finalProject = new FinalProject();
 	// Mark the application as running
 	m_isRunning = true;
