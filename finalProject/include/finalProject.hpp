@@ -10,6 +10,13 @@ public:
 	~FinalProject() = default;
 	void onRender();
 	void onUpdate();
+
+	inline static FinalProject& get() {
+		static FinalProject s_instance;
+		return s_instance;
+	}
+
+	b2WorldId getWorldID() { return m_worldID; }
 private:
 	void generateLevel();
 	void handleInput();

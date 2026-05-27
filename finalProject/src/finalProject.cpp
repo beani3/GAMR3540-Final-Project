@@ -25,7 +25,6 @@ FinalProject::FinalProject() {
 
 	generateLevel();
 
-	float aspectRatio = 1024.f / 800.f; //!< Assuming a fixed window size for orthographic projection
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
 	m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
 
@@ -34,7 +33,6 @@ FinalProject::FinalProject() {
 
 	GLuint projLoc = glGetUniformLocation(m_renderer.getShaderID(), "projection");
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
-	
 }
 
 void FinalProject::onRender() {
@@ -58,9 +56,9 @@ void FinalProject::onUpdate() {
 }
 
 void FinalProject::generateLevel() {
-	
+
 	b2BodyDef groundDef = b2DefaultBodyDef();
-	groundDef.position = { 0.f, -1.5f };
+	groundDef.position = { 0.f, -2.f };
 	b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
 	b2Polygon groundBox = b2MakeBox(50.f, 1.f);
 	b2ShapeDef groundShapeDef = b2DefaultShapeDef();
@@ -150,7 +148,6 @@ void FinalProject::moveCamera() {
 		cameraTransform.recalc();
 		m_bounds += 10.f;
 	}
-	std::cout << "x: " << b2Body_GetPosition(physicsComp.id).x - renderComp.halfExtent.x << " bounds: " << m_bounds << std::endl;
 	
 	m_camera.updateView(cameraTransform.transform);
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
