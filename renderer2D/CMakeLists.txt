@@ -10,6 +10,7 @@ set (RENDERER_HEADER_FILES
 	"include/components/transformComponent.hpp"
 	"include/components/animationComponent.hpp"
 	"include/components/physicsComponent.hpp"
+	"include/components/tilemapComponent.hpp"
 	"include/rendering/renderer.hpp"
 	"include/rendering/camera.hpp"
 	"include/windows/window.hpp"

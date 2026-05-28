@@ -170,7 +170,6 @@ void Renderer::render(Scene& scene) {
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
 
-
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
@@ -320,7 +319,11 @@ GLuint Renderer::CompileShader(GLuint shaderObj, const std::filesystem::path& sr
  * @throws std::runtime_error when image loading fails.
  */
 GLuint Renderer::loadTexture(TextureDescription texDesc) {
-	GLuint texture;
+	GLuint texture = 0;
+	if (!std::filesystem::exists(texDesc.src)) {
+		std::cout << "Failed to locate texture from provided path: " << texDesc.src << std::endl;
+		return texture;
+	}
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	/** Setting texture parameters */

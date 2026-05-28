@@ -2,6 +2,7 @@
 #include <glm/glm.hpp>
 #include <rendering/Renderer.hpp>
 #include <rendering/camera.hpp>
+#include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>
 
 class FinalProject {
@@ -10,13 +11,6 @@ public:
 	~FinalProject() = default;
 	void onRender();
 	void onUpdate();
-
-	inline static FinalProject& get() {
-		static FinalProject s_instance;
-		return s_instance;
-	}
-
-	b2WorldId getWorldID() { return m_worldID; }
 private:
 	void generateLevel();
 	void handleInput();
@@ -26,6 +20,7 @@ private:
 	Renderer m_renderer; //!< The renderer responsible for drawing the scene
 	Scene m_scene;
 	Camera m_camera; //!< Camera instance providing view and projection matrices for rendering
+	SceneLoader m_sceneLoader;
 
 	b2WorldDef m_worldDef;
 

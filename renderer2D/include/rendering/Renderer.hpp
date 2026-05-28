@@ -33,7 +33,10 @@ struct TextureDescription {
 	int width{ 256 }; //!< Expected/initial width (stb_image may override)
 	int height{ 256 }; //!< Expected/initial height (stb_image may override)
 	int channels{ 4 }; //!< Expected channel count; 4 = RGBA
-};
+
+	int getWidth() { return width; }
+	int getHeight() { return height; }
+}; 
 
 /**
  * @brief Minimal renderer that batches quads from RenderComponent entries.

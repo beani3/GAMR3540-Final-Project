@@ -57,12 +57,14 @@ void FinalProject::onUpdate() {
 
 void FinalProject::generateLevel() {
 
-	b2BodyDef groundDef = b2DefaultBodyDef();
-	groundDef.position = { 0.f, -2.f };
-	b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
-	b2Polygon groundBox = b2MakeBox(50.f, 1.f);
-	b2ShapeDef groundShapeDef = b2DefaultShapeDef();
-	b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
+	//b2BodyDef groundDef = b2DefaultBodyDef();
+	//groundDef.position = { 0.f, -2.f };
+	//b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
+	//b2Polygon groundBox = b2MakeBox(50.f, 1.f);
+	//b2ShapeDef groundShapeDef = b2DefaultShapeDef();
+	//b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
+
+	m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -82,7 +84,7 @@ void FinalProject::generateLevel() {
 
 		physicsComp.bodyDef = b2DefaultBodyDef();
 		physicsComp.bodyDef.type = b2_dynamicBody;
-		physicsComp.bodyDef.position = { 0.f, 0.5f };
+		physicsComp.bodyDef.position = { -4.5f, 6.f };
 		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
 
 		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
@@ -111,7 +113,7 @@ void FinalProject::handleInput() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 
 	glm::vec2 targetVel = { 0.f, 0.f };
-	float speed = 2.f;
+	float speed = 3.f;
 
 	bool keyPressed{ false };
 	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A)) {
@@ -123,7 +125,7 @@ void FinalProject::handleInput() {
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
-		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.4f), true);
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.5f), true);
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 

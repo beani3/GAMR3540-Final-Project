@@ -1,12 +1,17 @@
 #pragma once
-#include "rendering/sceneLoader.hpp"
 #include <sstream>
 #include <fstream>
-#include <nlohmann/json.hpp>
-#include <box2d/box2d.h>
+#include "rendering/sceneLoader.hpp"
 #include "finalProject.hpp"
+#include <nlohmann/json.hpp>
+#include <components/renderComponent.hpp>
+#include <components/transformComponent.hpp>
+#include <components/physicsComponent.hpp>
+#include <components/tilemapComponent.hpp>
+#include <entt/entt.hpp>
+#include <iostream>
 
-void SceneLoader::LoadFromFile(std::filesystem::path filepath) {
+void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2WorldId worldID) {
 
 	std::ifstream stream(filepath);
 	std::stringstream sstream;
@@ -31,14 +36,61 @@ void SceneLoader::LoadFromFile(std::filesystem::path filepath) {
 					sortingIndex = property["value"];
 				}
 			}
-			// Create tilemap here:
+
+			// Create tilemap here: 
 			// data["tilesets"] is a list of tileset properties
 			// data["tilesets"][i]["source"] is the tileset source
 			// With one tileset just use data["tilesets"][0]
+
+			auto& tileset = data["tilesets"][0];
+			std::filesystem::path tilesetPath = GetTilesetPath("./assets/textures/kennyAsset/renderer-platformer-tilemap.json");
+			std::string tempStr = tilesetPath.string();
+			std::cout << tempStr << std::endl;
+			TextureDescription tilemapTexDesc = {
+				.src = tempStr.c_str(),
+			};
+
+			GLuint tilemapTexture = m_renderer.loadTexture(tilemapTexDesc);
+			int tilesetWidth = tilemapTexDesc.getWidth() / data["tilewidth"];
+			std::vector<int> tiles = layer["data"];
+			//std::cout << tiles.size() << std::endl;
+
+			entt::entity tilemap = scene.create();
+			auto& tilemapComp = scene.emplace<TilemapComponent>(tilemap);
+			tilemapComp.vertices.resize(layer["width"].get<int>() * layer["height"].get<int>() * 4);
+
+			glm::vec2 tileSize = { data["tilewidth"].get<int>(), data["tileheight"].get<int>() };
+
+			for (unsigned int i = 0; i < layer["width"]; ++i)
+			{
+				for (unsigned int j = 0; j < layer["height"]; ++j)
+				{
+					int var = i + j * layer["width"];
+					// std::cout << var << std::endl;
+					int tileNumber = tiles[i + j * layer["width"]] - 1;
+
+					if (tileNumber < 0) continue;
+
+					int tileU = tileNumber % tilesetWidth;
+					int tileV = tileNumber / tilesetWidth;
+						
+					int idx = i + (j * layer["width"]) * 4;
+
+					tilemapComp.vertices[idx + 0].position = glm::vec2(i * tileSize.x, j * tileSize.y);
+					tilemapComp.vertices[idx + 1].position = glm::vec2((i + 1) * tileSize.x, j * tileSize.y);
+					tilemapComp.vertices[idx + 2].position = glm::vec2(i * tileSize.x, (j + 1) * tileSize.y);
+					tilemapComp.vertices[idx + 3].position = glm::vec2((i + 1) * tileSize.x, (j + 1) * tileSize.y);
+
+					tilemapComp.vertices[idx + 0].uv = glm::vec2(tileU * tileSize.x, tileV * tileSize.y);
+					tilemapComp.vertices[idx + 1].uv = glm::vec2((tileU + 1) * tileSize.x, tileV * tileSize.y);
+					tilemapComp.vertices[idx + 2].uv = glm::vec2(tileU * tileSize.x, (tileV + 1) * tileSize.y);
+					tilemapComp.vertices[idx + 3].uv = glm::vec2((tileU + 1) * tileSize.x, (tileV + 1) * tileSize.y);
+				}
+			}
 		}
 		else if (layer["type"] == "objectgroup")
 		{
-
+			float sf = 1.f / 100.f;
 			// Parse custom types/objects:
 			//
 			for (auto& object : layer["objects"])
@@ -55,9 +107,9 @@ void SceneLoader::LoadFromFile(std::filesystem::path filepath) {
 					}
 
 					b2BodyDef groundDef = b2DefaultBodyDef();
-					groundDef.position = { object["x"], object["y"] };
-					b2BodyId groundID = b2CreateBody(FinalProject::get().getWorldID(), &groundDef);
-					b2Polygon groundBox = b2MakeBox(object["width"], object["height"]);
+					groundDef.position = { object["x"] * sf, object["y"] * sf };
+					b2BodyId groundID = b2CreateBody(worldID, &groundDef);
+					b2Polygon groundBox = b2MakeBox(object["width"] * sf, object["height"] * sf);
 					b2ShapeDef groundShapeDef = b2DefaultShapeDef();
 					b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
 				}
@@ -73,5 +125,5 @@ std::filesystem::path SceneLoader::GetTilesetPath(std::filesystem::path tilesetJ
 	sstream << stream.rdbuf();
 
 	nlohmann::json data = nlohmann::json::parse(sstream.str());
-	return tilesetJsonPath / ".." / data["image"];
+	return tilesetJsonPath.parent_path() / data["image"];
 }
