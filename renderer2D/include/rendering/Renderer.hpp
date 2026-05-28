@@ -110,8 +110,8 @@ private:
 	glm::vec2 m_viewportSize{ 0.f, 0.f };
 
 	static const size_t s_batchSize{ 1024 }; //!< Limit to number of quads per batch
-	static const size_t s_vertexCapacity{ 2048 * 4 }; //!< Limit to number of vertices per batch
-	static const size_t s_textureCapacity{ 4096 }; //!< Limit to number of textures held by the renderer
+	static const size_t s_vertexCapacity{ 8096 * 4 }; //!< Limit to number of vertices per batch
+	static const size_t s_textureCapacity{ 8096 }; //!< Limit to number of textures held by the renderer
 	size_t m_currentQuadCount{ 0 }; //!< Track number of quads in the current batch
 
 	GLuint m_shaderID{ 0 }; //!< Program id for textured quad shader

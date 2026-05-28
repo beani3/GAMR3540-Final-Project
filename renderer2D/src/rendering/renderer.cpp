@@ -17,6 +17,7 @@
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 #include <components/physicsComponent.hpp>
+#include <components/tilemapComponent.hpp>
 #include "windows/window.hpp"
 #include <stdexcept>
 #include <sstream>
@@ -205,7 +206,25 @@ void Renderer::render(Scene& scene) {
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
 		}
+	});
 
+	auto tilemapView = scene.view<RenderComponent, TilemapComponent>();
+	tilemapView.each([&](auto& renderComp, auto& tilemapComp) {
+		for (int i = 0; i < tilemapComp.vertices.size(); i++) {
+			m_cpuVertBuffer.push_back({
+				.colour = tilemapComp.vertices[i].colour,
+				.position = tilemapComp.vertices[i].position,
+				.uv = tilemapComp.vertices[i].uv,
+			});
+		}
+
+		m_textureHandles.push_back(renderComp.textureHandle);
+
+		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
+			std::cout << m_cpuVertBuffer.size() << std::endl;
+			std::cout << tilemapComp.vertices.size() << std::endl;
+			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
+		}
 	});
 
 	end();
@@ -362,5 +381,6 @@ GLuint64 Renderer::getHandle(GLuint texture) {
 	GLuint64 handle = 0;
 	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures
 	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access
+	std::cout << handle << std::endl;
 	return handle;
 }

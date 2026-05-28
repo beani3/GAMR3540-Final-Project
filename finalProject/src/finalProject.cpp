@@ -26,7 +26,8 @@ FinalProject::FinalProject() {
 	generateLevel();
 
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
-	m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
+	//m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
+	m_camera.projection = glm::ortho(-10.24f, 10.24f, -8.f, 8.f);
 
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
@@ -84,7 +85,7 @@ void FinalProject::generateLevel() {
 
 		physicsComp.bodyDef = b2DefaultBodyDef();
 		physicsComp.bodyDef.type = b2_dynamicBody;
-		physicsComp.bodyDef.position = { -4.5f, 6.f };
+		physicsComp.bodyDef.position = { -0.f };
 		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
 
 		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
