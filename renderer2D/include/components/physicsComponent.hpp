@@ -4,6 +4,5 @@
 struct PhysicsComponent {
 	b2BodyDef bodyDef;
 	b2ShapeDef shapeDef;
-	b2Vec2 pos;
 	b2BodyId id;
 };

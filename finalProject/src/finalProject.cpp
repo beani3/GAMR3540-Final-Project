@@ -59,12 +59,15 @@ void FinalProject::onUpdate() {
 
 void FinalProject::generateLevel() {
 
-	b2BodyDef groundDef = b2DefaultBodyDef();
-	groundDef.position = { 0.f, -2.f };
-	b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
-	b2Polygon groundBox = b2MakeBox(50.f, 1.f);
-	b2ShapeDef groundShapeDef = b2DefaultShapeDef();
-	b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
+	TextureDescription quadTexDesc = {
+		.src = "./assets/textures/missing_texture.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
+
+	GLuint tex = m_renderer.loadTexture(quadTexDesc);
+	GLuint texHandle = m_renderer.getHandle(tex); 
 
 	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
@@ -87,7 +90,7 @@ void FinalProject::generateLevel() {
 
 		physicsComp.bodyDef = b2DefaultBodyDef();
 		physicsComp.bodyDef.type = b2_dynamicBody;
-		physicsComp.bodyDef.position = { -0.f };
+		physicsComp.bodyDef.position = { -4.5f, 0.f };
 		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
 
 		b2Polygon rigidBody = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
@@ -105,6 +108,150 @@ void FinalProject::generateLevel() {
 		transformComp.rotation = glm::radians(0.f);
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+	}
+
+	{
+		glm::vec2 size{ 2.f, 5.f };
+		Platform platform = {
+			.colour = m_defaultColour,
+			.pos = { -4.5f, -3.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 2.f, 0.5f };
+		Platform platform = {
+			.colour = m_defaultColour,
+			.pos = { -0.1f, -3.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 2.f, 0.5f };
+		Platform platform = {
+			.colour = m_defaultColour,
+			.pos = { 4.75f, -2.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 2.f, 6.f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 8.25f, 1.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle,
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 2.f, 3.f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 8.25f, -5.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 1.f, 0.5f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 10.5f, -3.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 1.f, 0.5f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 12.5f, -2.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 1.f, 0.5f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 14.f, -1.f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 14.f, 0.5f };
+		Platform platform = {
+			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.pos = { 22.f, -0.5f },
+			.halfExtent = size * 0.5f,
+			.texHandle = texHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	for (int i = 0; i < m_platforms.size(); i++) {
+		m_platform = m_scene.create();
+
+		auto& renderComp = m_scene.emplace<RenderComponent>(m_platform);
+
+		renderComp.colour = m_platforms[i].colour;
+		renderComp.pos = { 0.f, 0.f };
+		renderComp.halfExtent = m_platforms[i].halfExtent;
+		renderComp.textureHandle = m_platforms[i].texHandle;
+
+		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_platform);
+
+		physicsComp.bodyDef = b2DefaultBodyDef();
+		physicsComp.bodyDef.type = b2_staticBody;
+		physicsComp.bodyDef.position = { m_platforms[i].pos.x, m_platforms[i].pos.y };
+		physicsComp.id = b2CreateBody(m_worldID, &physicsComp.bodyDef);
+		b2Polygon groundBox = b2MakeBox(renderComp.halfExtent.x, renderComp.halfExtent.y);
+		b2ShapeDef groundShapeDef = b2DefaultShapeDef();
+		b2CreatePolygonShape(physicsComp.id, &groundShapeDef, &groundBox);
+
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_platform);
+
+		b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
+		transformComp.translation = glm::vec2(bodyPos.x, bodyPos.y);
+		transformComp.recalc();
 	}
 
 	m_cameraEntt = m_scene.create();
@@ -128,7 +275,7 @@ void FinalProject::handleInput() {
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
-		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.5f), true);
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.75f), true);
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 

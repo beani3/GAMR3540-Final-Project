@@ -5,6 +5,15 @@
 #include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>
 
+struct Platform {
+	glm::vec4 colour{ glm::vec4(0.f) };
+	glm::vec2 pos{ glm::vec4(0.f) };
+	glm::vec2 halfExtent{ glm::vec4(0.f) };
+	glm::vec2 u{ glm::vec2(0.f, 1.f) };
+	glm::vec2 v{ glm::vec2(0.f, 1.f) };
+	uint64_t texHandle{ 0 };
+};
+
 class FinalProject {
 public:
 	FinalProject();
@@ -24,6 +33,8 @@ private:
 
 	b2WorldDef m_worldDef;
 
+	std::vector<Platform> m_platforms;
+
 	/** Default values for colour and handle */
 	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
 	uint64_t m_defaultTextureHandle{ 0 };
@@ -31,6 +42,7 @@ private:
 	/** Scene entities used in the prototype. */
 	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 
 	entt::entity m_player{ entt::null }; //!< First quad entity
+	entt::entity m_platform{ entt::null }; //!< First quad entity
 
 	b2WorldId m_worldID;
 

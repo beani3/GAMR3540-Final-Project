@@ -60,6 +60,7 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 				{
 					int tileNumber = (tiles[i + j * layer["width"]]);
 					if (tileNumber < 0) continue;
+					tileNumber -= 1;
 
 					float texWidth = (float)tilemapTexDesc.getWidth();
 					float texHeight = (float)tilemapTexDesc.getHeight();
@@ -85,14 +86,6 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 					renderComp.u = { u0, v0 };
 					renderComp.v = { u1, v1 };
 
-					std::cout << "u: " << renderComp.u.x << " , " << renderComp.u.y << std::endl;
-					std::cout << "v: " << renderComp.v.x << " , " << renderComp.v.y << std::endl;
-
-					// tilemapComp.vertices[idx + 0].uv = glm::vec2(tileU * tileSize.x, tileV * tileSize.y);
-					// tilemapComp.vertices[idx + 1].uv = glm::vec2((tileU + 1) * tileSize.x, tileV * tileSize.y);
-					// tilemapComp.vertices[idx + 2].uv = glm::vec2(tileU * tileSize.x, (tileV + 1) * tileSize.y);
-					// tilemapComp.vertices[idx + 3].uv = glm::vec2((tileU + 1) * tileSize.x, (tileV + 1) * tileSize.y);
-
 					renderComp.colour = glm::vec4(1.f);
 					renderComp.textureHandle = tilemapHandle;
 
@@ -103,8 +96,6 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 		else if (layer["type"] == "objectgroup")
 		{
 			float sf = 1.f / 100.f;
-			// Parse custom types/objects:
-			//
 			for (auto& object : layer["objects"])
 			{
 				if (object["type"] == "Collider")

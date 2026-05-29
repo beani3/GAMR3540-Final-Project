@@ -41,7 +41,7 @@
  * @note Shader source paths are hard-coded relative to the application working directory.
  */
 Renderer::Renderer() {
-	glClearColor(0.f, 0.f, 0.f, 1.f); //!< Set clear colour 
+	glClearColor(0.1f, 0.1f, 0.1f, 1.f); //!< Set clear colour 
 
 	/** Bind VAO */
 	glCreateVertexArrays(1, &m_vaoID);
@@ -173,7 +173,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.u,
+			//.uv = { 0.f, 0.f },
+			.uv = { renderComp.u.x, renderComp.v.x },
 		});
 
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
@@ -181,6 +182,7 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
+			//.uv = { 0.f, 1.f },
 			.uv = { renderComp.u.x, renderComp.v.y },
 		});
 		
@@ -189,7 +191,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = {	renderComp.v.x, renderComp.u.y },
+			//.uv = { 1.f, 0.f },
+			.uv = { renderComp.u.y, renderComp.v.x },
 		});
 
 		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
@@ -197,7 +200,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			.uv = renderComp.v,
+			//.uv = {1.f, 1.f },
+			.uv = { renderComp.u.y, renderComp.v.y },
 		});
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
@@ -326,10 +330,10 @@ GLuint Renderer::loadTexture(TextureDescription texDesc) {
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	/** Setting texture parameters */
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 	/** Load data of texture */
 	unsigned char* data = stbi_load(texDesc.src, &texDesc.width, &texDesc.height, &texDesc.channels, 4);
