@@ -23,20 +23,15 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 	{
 		if (layer["type"] == "tilelayer")
 		{
-			entt::entity tilemap = scene.create();
-			auto& tilemapComp = scene.emplace<TilemapComponent>(tilemap);
-			auto& renderComp = scene.emplace<RenderComponent>(tilemap);
-
 			std::filesystem::path tilesetPath = GetTilesetPath("./assets/textures/kennyAsset/renderer-platformer-tilemap.json");
 			std::string tempStr = tilesetPath.string();
 			TextureDescription tilemapTexDesc = {
 				.src = tempStr.c_str(),
 			};
-
+			
 			GLuint tilemapTexture = m_renderer.loadTexture(tilemapTexDesc);
-			int tilesetWidth = tilemapTexDesc.getWidth() / data["tilewidth"];
+			int tilesetWidth = (tilemapTexDesc.getWidth() / data["tilewidth"].get<int>());
 			uint64_t tilemapHandle = m_renderer.getHandle(tilemapTexture);
-			renderComp.textureHandle = tilemapHandle;
 
 			int id = 0;
 			int sortingIndex = 0;
@@ -52,39 +47,56 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 				}
 			}
 
-			std::vector<int> tiles = layer["data"];
-			tilemapComp.vertices.resize(layer["width"].get<int>() * layer["height"].get<int>() * 4);
+			std::vector<int> tiles = layer["data"];	
 
-			glm::vec2 tileSize = { data["tilewidth"].get<int>(), data["tileheight"].get<int>() };
+			float sf = 1.f / 100.f;
+			glm::vec2 tileSize = { data["tilewidth"].get<int>() * sf, data["tileheight"].get<int>() * sf };
 
+			//for (unsigned int i = 6; i < 7; i++)
 			for (unsigned int i = 0; i < layer["width"]; ++i)
 			{
+				//for (unsigned int j = 0; j < 1; ++j)
 				for (unsigned int j = 0; j < layer["height"]; ++j)
 				{
-					int var = i + j * layer["width"];
-					int tileNumber = tiles[i + j * layer["width"]] - 1;
-
+					int tileNumber = (tiles[i + j * layer["width"]]);
 					if (tileNumber < 0) continue;
 
-					int tileU = tileNumber % tilesetWidth;
-					int tileV = tileNumber / tilesetWidth;
-						
-					int idx = (i + j * layer["width"].get<int>()) * 4;
+					float texWidth = (float)tilemapTexDesc.getWidth();
+					float texHeight = (float)tilemapTexDesc.getHeight();
 
-					tilemapComp.vertices[idx + 0].position = glm::vec2(i * tileSize.x, j * tileSize.y);
-					tilemapComp.vertices[idx + 1].position = glm::vec2((i + 1) * tileSize.x, j * tileSize.y);
-					tilemapComp.vertices[idx + 2].position = glm::vec2(i * tileSize.x, (j + 1) * tileSize.y);
-					tilemapComp.vertices[idx + 3].position = glm::vec2((i + 1) * tileSize.x, (j + 1) * tileSize.y);
+					int tileWidth = data["tilewidth"];
+					int tileHeight = data["tileheight"];
 
-					tilemapComp.vertices[idx + 0].uv = glm::vec2(tileU * tileSize.x, tileV * tileSize.y);
-					tilemapComp.vertices[idx + 1].uv = glm::vec2((tileU + 1) * tileSize.x, tileV * tileSize.y);
-					tilemapComp.vertices[idx + 2].uv = glm::vec2(tileU * tileSize.x, (tileV + 1) * tileSize.y);
-					tilemapComp.vertices[idx + 3].uv = glm::vec2((tileU + 1) * tileSize.x, (tileV + 1) * tileSize.y);
+					int tileX = tileNumber % tilesetWidth;
+					int tileY = tileNumber / tilesetWidth;
 
-					tilemapComp.vertices[idx + 0].colour = glm::vec4(1.f);
-					tilemapComp.vertices[idx + 1].colour = glm::vec4(1.f);
-					tilemapComp.vertices[idx + 2].colour = glm::vec4(1.f);
-					tilemapComp.vertices[idx + 3].colour = glm::vec4(1.f);
+					float u0 = (tileX * tileWidth) / texWidth;
+					float u1 = ((tileX + 1) * tileWidth) / texWidth;
+
+					float v0 = 1.0f - ((tileY + 1) * tileHeight) / texHeight;
+					float v1 = 1.0f - (tileY * tileHeight) / texHeight;
+
+					entt::entity tile = scene.create();
+					auto& renderComp = scene.emplace<RenderComponent>(tile);
+
+					renderComp.halfExtent = tileSize * 0.5f;
+					renderComp.pos = { i * tileSize.x, ((layer["height"].get<int>() - 1 - j) * tileSize.y) };
+					
+					renderComp.u = { u0, v0 };
+					renderComp.v = { u1, v1 };
+
+					std::cout << "u: " << renderComp.u.x << " , " << renderComp.u.y << std::endl;
+					std::cout << "v: " << renderComp.v.x << " , " << renderComp.v.y << std::endl;
+
+					// tilemapComp.vertices[idx + 0].uv = glm::vec2(tileU * tileSize.x, tileV * tileSize.y);
+					// tilemapComp.vertices[idx + 1].uv = glm::vec2((tileU + 1) * tileSize.x, tileV * tileSize.y);
+					// tilemapComp.vertices[idx + 2].uv = glm::vec2(tileU * tileSize.x, (tileV + 1) * tileSize.y);
+					// tilemapComp.vertices[idx + 3].uv = glm::vec2((tileU + 1) * tileSize.x, (tileV + 1) * tileSize.y);
+
+					renderComp.colour = glm::vec4(1.f);
+					renderComp.textureHandle = tilemapHandle;
+
+					auto& transformComp = scene.emplace<TransformComponent>(tile);
 				}
 			}
 		}

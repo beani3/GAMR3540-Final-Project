@@ -60,7 +60,7 @@ Renderer::Renderer() {
 
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
-	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";  
+	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";
 	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
 
 	/** Bind Fragment Shader */
@@ -162,15 +162,14 @@ Renderer::~Renderer() {
 void Renderer::render(Scene& scene) {
 	begin();
 	
-	auto view = scene.view<RenderComponent, TransformComponent, PhysicsComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp, auto& transformComp, auto& physicsComp) {
+	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		glm::vec2 vert;
 		//glm::vec2 rb = glm::vec2(b2Body_GetPosition(physicsComp.id).x, b2Body_GetPosition(physicsComp.id).y);
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
-
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
@@ -204,25 +203,6 @@ void Renderer::render(Scene& scene) {
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use
 		
 		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
-			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
-		}
-	});
-
-	auto tilemapView = scene.view<RenderComponent, TilemapComponent>();
-	tilemapView.each([&](auto& renderComp, auto& tilemapComp) {
-		for (int i = 0; i < tilemapComp.vertices.size(); i++) {
-			m_cpuVertBuffer.push_back({
-				.colour = tilemapComp.vertices[i].colour,
-				.position = tilemapComp.vertices[i].position,
-				.uv = tilemapComp.vertices[i].uv,
-			});
-		}
-
-		m_textureHandles.push_back(renderComp.textureHandle);
-
-		if (m_cpuVertBuffer.size() >= s_vertexCapacity || m_textureHandles.size() >= s_textureCapacity) {
-			std::cout << m_cpuVertBuffer.size() << std::endl;
-			std::cout << tilemapComp.vertices.size() << std::endl;
 			flush(); //!< Flush the batch if vertex or texture capacity is exceeded
 		}
 	});
@@ -346,16 +326,15 @@ GLuint Renderer::loadTexture(TextureDescription texDesc) {
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	/** Setting texture parameters */
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
 	/** Load data of texture */
 	unsigned char* data = stbi_load(texDesc.src, &texDesc.width, &texDesc.height, &texDesc.channels, 4);
 	if (data) {
-		glTexImage2D(GL_TEXTURE_2D,0, GL_RGBA, texDesc.width, texDesc.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texDesc.width, texDesc.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	}
 	else {
 		throw std::runtime_error("Failed to load texture");

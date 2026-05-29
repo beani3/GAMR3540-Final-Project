@@ -37,7 +37,6 @@ vec2 getUV(int idx) {
 void main() {
 	int idx = gl_VertexID + (gl_InstanceID * 4); // Each instance has 4 vertices
 	vec2 pos = getPosition(idx);
-	//gl_Position = vec4(pos, 1.0, 1.0);
 	gl_Position = projection * view * vec4(pos, 1.0, 1.0);
 
 	aUV = getUV(idx);

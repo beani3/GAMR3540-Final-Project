@@ -26,8 +26,9 @@ FinalProject::FinalProject() {
 	generateLevel();
 
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
-	//m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
-	m_camera.projection = glm::ortho(-10.24f, 10.24f, -8.f, 8.f);
+	m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
+	//m_camera.projection = glm::ortho(-10.24f, 10.24f, -8.f, 8.f);
+	//m_camera.projection = glm::ortho(-20.48f, 20.48f, -16.f, 16.f);
 
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
@@ -58,14 +59,14 @@ void FinalProject::onUpdate() {
 
 void FinalProject::generateLevel() {
 
-	//b2BodyDef groundDef = b2DefaultBodyDef();
-	//groundDef.position = { 0.f, -2.f };
-	//b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
-	//b2Polygon groundBox = b2MakeBox(50.f, 1.f);
-	//b2ShapeDef groundShapeDef = b2DefaultShapeDef();
-	//b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
+	b2BodyDef groundDef = b2DefaultBodyDef();
+	groundDef.position = { 0.f, -2.f };
+	b2BodyId groundID = b2CreateBody(m_worldID, &groundDef);
+	b2Polygon groundBox = b2MakeBox(50.f, 1.f);
+	b2ShapeDef groundShapeDef = b2DefaultShapeDef();
+	b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
 
-	m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
+	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -78,6 +79,7 @@ void FinalProject::generateLevel() {
 		renderComp.halfExtent = size * 0.5f;
 
 		renderComp.colour = m_defaultColour;
+		//renderComp.colour = glm::vec4(1.f, 0.f, 0.f, 1.f);
 
 		renderComp.textureHandle = m_defaultTextureHandle;
 
@@ -92,7 +94,7 @@ void FinalProject::generateLevel() {
 
 		physicsComp.shapeDef = b2DefaultShapeDef();
 		physicsComp.shapeDef.density = 1.f;
-		physicsComp.shapeDef.material.friction = 0.3f;
+		physicsComp.shapeDef.material.friction = 0.6f;
 
 		b2CreatePolygonShape(physicsComp.id, &physicsComp.shapeDef, &rigidBody);
 

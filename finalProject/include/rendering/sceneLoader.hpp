@@ -12,5 +12,4 @@ public:
 private:
 	Renderer m_renderer;
 	std::filesystem::path GetTilesetPath(std::filesystem::path tilesetJsonPath);
-
 };

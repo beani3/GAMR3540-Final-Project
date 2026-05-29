@@ -14,4 +14,5 @@ flat in int fsInstance;
 
 void main() {
 	fragColor = aCol * texture(textureHandles[fsInstance], aUV);
+	//fragColor = aCol;
 }
