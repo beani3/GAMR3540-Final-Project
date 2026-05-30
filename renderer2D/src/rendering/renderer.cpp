@@ -173,8 +173,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 0.f, 0.f },
-			.uv = { renderComp.u.x, renderComp.v.x },
+			//.uv = { 0.f, 1.f },
+			.uv = { renderComp.u.x, renderComp.v.y },
 		});
 
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
@@ -182,8 +182,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 0.f, 1.f },
-			.uv = { renderComp.u.x, renderComp.v.y },
+			//.uv = { 0.f, 0.f },
+			.uv = { renderComp.u.x, renderComp.v.x },
 		});
 		
 		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
@@ -191,8 +191,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 1.f, 0.f },
-			.uv = { renderComp.u.y, renderComp.v.x },
+			//.uv = { 1.f, 1.f },
+			.uv = { renderComp.u.y, renderComp.v.y },
 		});
 
 		vert.x = renderComp.pos.x + renderComp.halfExtent.x;
@@ -200,8 +200,8 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = {1.f, 1.f },
-			.uv = { renderComp.u.y, renderComp.v.y },
+			//.uv = {1.f, 0.f },
+			.uv = { renderComp.u.y, renderComp.v.x },
 		});
 
 		m_textureHandles.push_back(renderComp.textureHandle); //!< Store texture handle for later use

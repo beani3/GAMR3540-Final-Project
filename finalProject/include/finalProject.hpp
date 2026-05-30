@@ -23,6 +23,7 @@ public:
 private:
 	void generateLevel();
 	void handleInput();
+	void handleAnimation();
 	void moveCamera();
 	void tick();
 private:

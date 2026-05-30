@@ -2,6 +2,7 @@
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 #include <components/physicsComponent.hpp>
+#include <components/animationComponent.hpp>
 #include <windows/window.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <core/input.hpp>
@@ -54,37 +55,54 @@ void FinalProject::onUpdate() {
 
 	moveCamera();
 	handleInput();
+	handleAnimation();
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
 void FinalProject::generateLevel() {
 
-	TextureDescription quadTexDesc = {
+	TextureDescription playerIdleTexDesc = {
+		.src = "./assets/textures/player-spriteSheets/Tuxedo-Idle.png",
+		.width = 192,
+		.height = 16,
+		.channels = 4
+	};
+
+	GLuint idleTex = m_renderer.loadTexture(playerIdleTexDesc);
+	GLuint playerIdleTexHandle = m_renderer.getHandle(idleTex);
+
+
+	TextureDescription platformTexDesc = {
 		.src = "./assets/textures/missing_texture.png",
 		.width = 512,
 		.height = 512,
 		.channels = 4
 	};
 
-	GLuint tex = m_renderer.loadTexture(quadTexDesc);
-	GLuint texHandle = m_renderer.getHandle(tex); 
+	GLuint platformTex = m_renderer.loadTexture(platformTexDesc);
+	GLuint platformTexHandle = m_renderer.getHandle(platformTex); 
 
 	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
 		glm::vec2 pos = { 0.f, 0.f };
-		glm::vec2 size = { 0.4f, 0.4f };
+		glm::vec2 size = { 0.5f, 0.5f };
+
+		auto& animationComp = m_scene.emplace<AnimationComponent>(m_player);
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_player);
 
 		renderComp.pos = { pos.x, pos.y };
 		renderComp.halfExtent = size * 0.5f;
 
+		renderComp.u = { 0.f, 1.f };
+		renderComp.v = { 0.f, 1.f };
+
 		renderComp.colour = m_defaultColour;
 		//renderComp.colour = glm::vec4(1.f, 0.f, 0.f, 1.f);
 
-		renderComp.textureHandle = m_defaultTextureHandle;
+		renderComp.textureHandle = playerIdleTexHandle;
 
 		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_player);
 
@@ -116,7 +134,7 @@ void FinalProject::generateLevel() {
 			.colour = m_defaultColour,
 			.pos = { -4.5f, -3.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -129,7 +147,7 @@ void FinalProject::generateLevel() {
 			.colour = m_defaultColour,
 			.pos = { -0.1f, -3.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -142,7 +160,7 @@ void FinalProject::generateLevel() {
 			.colour = m_defaultColour,
 			.pos = { 4.75f, -2.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -155,7 +173,7 @@ void FinalProject::generateLevel() {
 			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
 			.pos = { 8.25f, 1.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle,
+			.texHandle = platformTexHandle,
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -168,7 +186,7 @@ void FinalProject::generateLevel() {
 			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
 			.pos = { 8.25f, -5.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -181,7 +199,7 @@ void FinalProject::generateLevel() {
 			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
 			.pos = { 10.5f, -3.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -194,7 +212,7 @@ void FinalProject::generateLevel() {
 			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
 			.pos = { 12.5f, -2.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -207,7 +225,7 @@ void FinalProject::generateLevel() {
 			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
 			.pos = { 14.f, -1.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -217,10 +235,10 @@ void FinalProject::generateLevel() {
 	{
 		glm::vec2 size{ 14.f, 0.5f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.colour = glm::vec4(1.f, 0.f, 0.f, 1.f),
 			.pos = { 22.f, -0.5f },
 			.halfExtent = size * 0.5f,
-			.texHandle = texHandle
+			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
 		};
 
@@ -261,21 +279,26 @@ void FinalProject::generateLevel() {
 void FinalProject::handleInput() {
 
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
+	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 
+	animationComp.animState = animStates::Idle;
 	glm::vec2 targetVel = { 0.f, 0.f };
 	float speed = 3.f;
 
 	bool keyPressed{ false };
 	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A)) {
 		targetVel.x -= speed;
+		animationComp.animState = animStates::Running;
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D)) {
 		targetVel.x += speed;
+		animationComp.animState = animStates::Running;
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
 		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.75f), true);
+		animationComp.animState = animStates::Running;
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
@@ -288,6 +311,30 @@ void FinalProject::handleInput() {
 	b2Vec2 f(force.x, force.y);
 
 	if(keyPressed) b2Body_ApplyForceToCenter(physicsComp.id, f, true);
+}
+
+void FinalProject::handleAnimation() {
+	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
+	auto& renderComp = m_scene.get<RenderComponent>(m_player);
+
+	while (animStates::Idle) {
+		animationComp.playAnimation(m_scene, m_player, 12, 12);
+	}
+
+	TextureDescription playerRunningTexDesc = {
+		.src = "./assets/textures/player-spriteSheets/Tuxedo-Run.png",
+		.width = 192,
+		.height = 16,
+		.channels = 4
+	};
+
+	GLuint runningTex = m_renderer.loadTexture(playerRunningTexDesc);
+	GLuint playerRunningTexHandle = m_renderer.getHandle(runningTex);
+
+	while (animStates::Running) {
+		renderComp.textureHandle = playerRunningTexHandle;
+		animationComp.playAnimation(m_scene, m_player, 6, 6);
+	}
 }
 
 void FinalProject::moveCamera() {
