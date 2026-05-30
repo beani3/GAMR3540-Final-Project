@@ -17,7 +17,7 @@
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
 #include <components/physicsComponent.hpp>
-#include <components/tilemapComponent.hpp>
+#include <components/animationComponent.hpp>
 #include "windows/window.hpp"
 #include <stdexcept>
 #include <sstream>
@@ -162,8 +162,8 @@ Renderer::~Renderer() {
 void Renderer::render(Scene& scene) {
 	begin();
 	
-	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp, auto& transformComp) {
+	auto view = scene.view<RenderComponent, TransformComponent, AnimationComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp, auto& transformComp, auto& animationComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		glm::vec2 vert;

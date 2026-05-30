@@ -6,22 +6,14 @@
 
 enum animStates { Idle, Running, Jumping };
 
-struct AnimationComponent {
-	int frames{ 0 };
-	int currentFrame{ 0 };
-	int remainingFrames{ 0 };
-	animStates animState{ Idle };
+struct AnimationComponent
+{
+    animStates animState{ animStates::Idle };
+    animStates previousState{ animStates::Idle };
 
-	void playAnimation(Scene& scene, entt::entity entity, int frames, int remainingFrames) {
-		auto& renderComp = scene.get<RenderComponent>(entity);
+    int frames{ 1 };
+    int currentFrame{ 0 };
 
-		for (int i = 0; i < frames; i++) {
-			renderComp.u = { 0, 1 / remainingFrames };
-			remainingFrames--;
-
-			if (remainingFrames < 1) {
-				remainingFrames = frames;
-			}
-		}
-	}
+    float frameTime{ 0.1f };
+    float timer{ 0.0f };
 };

@@ -23,7 +23,9 @@ public:
 private:
 	void generateLevel();
 	void handleInput();
+	void handleAnimationState();
 	void handleAnimation();
+	void updateAnimation(float dt);
 	void moveCamera();
 	void tick();
 private:
@@ -39,6 +41,8 @@ private:
 	/** Default values for colour and handle */
 	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
 	uint64_t m_defaultTextureHandle{ 0 };
+	uint64_t m_runTexHandle{ 0 };
+	uint64_t m_idleTexHandle{ 0 };
 
 	/** Scene entities used in the prototype. */
 	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 

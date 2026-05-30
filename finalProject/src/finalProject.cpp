@@ -55,34 +55,33 @@ void FinalProject::onUpdate() {
 
 	moveCamera();
 	handleInput();
-	handleAnimation();
+	handleAnimationState();
+	updateAnimation(m_deltaTime);
+
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
 void FinalProject::generateLevel() {
 
-	TextureDescription playerIdleTexDesc = {
-		.src = "./assets/textures/player-spriteSheets/Tuxedo-Idle.png",
-		.width = 192,
+	TextureDescription idleTexDesc = {
+			.src = "./assets/textures/player-spriteSheets/Tuxedo-Idle.png",
+			.width = 192,
+			.height = 16,
+			.channels = 4
+	};
+
+	m_idleTexHandle = m_renderer.getHandle(m_renderer.loadTexture(idleTexDesc));
+
+	TextureDescription runTexDesc = {
+		.src = "./assets/textures/player-spriteSheets/Tuxedo-Run.png",
+		.width = 96,
 		.height = 16,
 		.channels = 4
 	};
 
-	GLuint idleTex = m_renderer.loadTexture(playerIdleTexDesc);
-	GLuint playerIdleTexHandle = m_renderer.getHandle(idleTex);
+	m_runTexHandle = m_renderer.getHandle(m_renderer.loadTexture(runTexDesc));
 
-
-	TextureDescription platformTexDesc = {
-		.src = "./assets/textures/missing_texture.png",
-		.width = 512,
-		.height = 512,
-		.channels = 4
-	};
-
-	GLuint platformTex = m_renderer.loadTexture(platformTexDesc);
-	GLuint platformTexHandle = m_renderer.getHandle(platformTex); 
-
-	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
+	// m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -90,19 +89,17 @@ void FinalProject::generateLevel() {
 		glm::vec2 size = { 0.5f, 0.5f };
 
 		auto& animationComp = m_scene.emplace<AnimationComponent>(m_player);
+		animationComp.animState = animStates::Idle;
+		animationComp.frames = 12.f;
 
 		auto& renderComp = m_scene.emplace<RenderComponent>(m_player);
 
 		renderComp.pos = { pos.x, pos.y };
 		renderComp.halfExtent = size * 0.5f;
 
-		renderComp.u = { 0.f, 1.f };
-		renderComp.v = { 0.f, 1.f };
-
+		renderComp.textureHandle = m_idleTexHandle;
 		renderComp.colour = m_defaultColour;
 		//renderComp.colour = glm::vec4(1.f, 0.f, 0.f, 1.f);
-
-		renderComp.textureHandle = playerIdleTexHandle;
 
 		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_player);
 
@@ -127,6 +124,15 @@ void FinalProject::generateLevel() {
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
 	}
+
+	TextureDescription platformTexDesc = {
+		.src = "./assets/textures/missing_texture.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
+
+	GLuint platformTexHandle = m_renderer.getHandle(m_renderer.loadTexture(platformTexDesc));
 
 	{
 		glm::vec2 size{ 2.f, 5.f };
@@ -270,6 +276,8 @@ void FinalProject::generateLevel() {
 		b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
 		transformComp.translation = glm::vec2(bodyPos.x, bodyPos.y);
 		transformComp.recalc();
+
+		auto& animationComp = m_scene.emplace<AnimationComponent>(m_platform);
 	}
 
 	m_cameraEntt = m_scene.create();
@@ -281,24 +289,20 @@ void FinalProject::handleInput() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 
-	animationComp.animState = animStates::Idle;
 	glm::vec2 targetVel = { 0.f, 0.f };
 	float speed = 3.f;
 
 	bool keyPressed{ false };
 	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A)) {
 		targetVel.x -= speed;
-		animationComp.animState = animStates::Running;
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D)) {
 		targetVel.x += speed;
-		animationComp.animState = animStates::Running;
 		keyPressed = true;
 	}
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
-		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 0.75f), true);
-		animationComp.animState = animStates::Running;
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 1.f), true);
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
@@ -311,30 +315,70 @@ void FinalProject::handleInput() {
 	b2Vec2 f(force.x, force.y);
 
 	if(keyPressed) b2Body_ApplyForceToCenter(physicsComp.id, f, true);
+
+	if (std::abs(b2Vel.x) > 0.1f) {
+		animationComp.animState = animStates::Running;
+	} else {
+		animationComp.animState = animStates::Idle;
+	}
+
+
 }
 
-void FinalProject::handleAnimation() {
+void FinalProject::handleAnimationState()
+{
+	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 
-	while (animStates::Idle) {
-		animationComp.playAnimation(m_scene, m_player, 12, 12);
+	switch (animationComp.animState) {
+	case animStates::Idle:
+
+		renderComp.textureHandle = m_idleTexHandle;
+		animationComp.frames = 12.f;
+		renderComp.u = { 0.f, 1.f / animationComp.frames };
+		break;
+
+	case animStates::Running:
+		
+		renderComp.textureHandle = m_runTexHandle;
+		animationComp.frames = 6.f;
+		renderComp.u = { 0.f, 1.f / animationComp.frames };
+		break;
+	}
+}
+
+void FinalProject::updateAnimation(float dt) {
+	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
+
+	auto& renderComp = m_scene.get<RenderComponent>(m_player);
+
+	// Advance timer
+	animationComp.timer += dt;
+
+	if (animationComp.timer >= animationComp.frameTime)
+	{
+		animationComp.timer -= animationComp.frameTime;
+
+		animationComp.currentFrame++;
+
+		if (animationComp.currentFrame >= animationComp.frames)
+		{
+			animationComp.currentFrame = 0;
+		}
 	}
 
-	TextureDescription playerRunningTexDesc = {
-		.src = "./assets/textures/player-spriteSheets/Tuxedo-Run.png",
-		.width = 192,
-		.height = 16,
-		.channels = 4
-	};
+	// Calculate UV range for current frame
+	float frameWidth = 1.0f / static_cast<float>(animationComp.frames);
 
-	GLuint runningTex = m_renderer.loadTexture(playerRunningTexDesc);
-	GLuint playerRunningTexHandle = m_renderer.getHandle(runningTex);
+	float uMin = animationComp.currentFrame * frameWidth;
 
-	while (animStates::Running) {
-		renderComp.textureHandle = playerRunningTexHandle;
-		animationComp.playAnimation(m_scene, m_player, 6, 6);
-	}
+	float uMax = uMin + frameWidth;
+
+	renderComp.u = { uMin, uMax };
+
+	// Full height of sprite sheet
+	renderComp.v = { 0.0f, 1.0f };
 }
 
 void FinalProject::moveCamera() {
