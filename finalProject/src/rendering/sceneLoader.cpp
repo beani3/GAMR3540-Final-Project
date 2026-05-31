@@ -1,3 +1,15 @@
+/**
+ * @file sceneLoader.cpp
+ * @brief Load Tiled JSON maps into an entt::registry and Box2D world.
+ *
+ * SceneLoader reads a Tiled-exported JSON file, creates RenderComponent and
+ * TransformComponent entities for tile layers and creates Box2D fixtures for
+ * object layers that represent colliders.
+ *
+ * The loader uses Renderer to load tile atlas textures and obtain bindless
+ * handles to assign to RenderComponents.
+ */
+
 #pragma once
 #include <sstream>
 #include <fstream>
@@ -11,6 +23,21 @@
 #include <entt/entt.hpp>
 #include <iostream>
 
+/**
+ * @brief Load a Tiled JSON file and populate the provided scene and Box2D world.
+ *
+ * @param scene entt::registry to populate with entities/components.
+ * @param filepath Path to the Tiled JSON map file.
+ * @param worldID Box2D world id in which colliders should be created.
+ *
+ * Notes:
+ * - Tile textures are loaded via Renderer::loadTexture; the renderer returns a
+ *   GLuint which the loader converts to a bindless handle via Renderer::getHandle.
+ * - Coordinates are scaled by a hard-coded scale factor (1/100) to convert
+ *   tile pixels to world units.
+ * - Logic is implemented but not functional.
+ * - Inspired by Tiled parser written by fellow student, Jamie Schooling.
+ */
 void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2WorldId worldID) {
 
 	std::ifstream stream(filepath);
@@ -121,6 +148,12 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 	}
 }
 
+/**
+ * @brief Resolve and return the image path declared inside a tileset JSON.
+ *
+ * @param tilesetJsonPath Path to a tileset JSON file (Tiled format).
+ * @return filesystem::path The resolved image path (tileset JSON parent directory + image filename).
+ */
 std::filesystem::path SceneLoader::GetTilesetPath(std::filesystem::path tilesetJsonPath)
 {
 	std::ifstream stream(tilesetJsonPath);

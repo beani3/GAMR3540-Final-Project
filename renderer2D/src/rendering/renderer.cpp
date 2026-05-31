@@ -167,13 +167,11 @@ void Renderer::render(Scene& scene) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		glm::vec2 vert;
-		//glm::vec2 rb = glm::vec2(b2Body_GetPosition(physicsComp.id).x, b2Body_GetPosition(physicsComp.id).y);
 		vert.x = renderComp.pos.x - renderComp.halfExtent.x;
 		vert.y = renderComp.pos.y - renderComp.halfExtent.y;
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 0.f, 1.f },
 			.uv = { renderComp.u.x, renderComp.v.y },
 		});
 
@@ -182,7 +180,6 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 0.f, 0.f },
 			.uv = { renderComp.u.x, renderComp.v.x },
 		});
 		
@@ -191,7 +188,6 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = { 1.f, 1.f },
 			.uv = { renderComp.u.y, renderComp.v.y },
 		});
 
@@ -200,7 +196,6 @@ void Renderer::render(Scene& scene) {
 		m_cpuVertBuffer.push_back({
 			.colour = renderComp.colour, //!< Vertex colour
 			.position = glm::vec2(transformComp.transform * glm::vec3(vert, 1.f)) + renderComp.pos,
-			//.uv = {1.f, 0.f },
 			.uv = { renderComp.u.y, renderComp.v.x },
 		});
 

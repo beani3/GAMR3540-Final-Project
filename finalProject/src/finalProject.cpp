@@ -1,3 +1,15 @@
+/**
+ * @file finalProject.cpp
+ * @brief Implementation of FinalProject: game setup, update and rendering.
+ *
+ * FinalProject owns the scene, renderer and physics world. It creates player
+ * and platform entities, steps physics, handles input and animation state,
+ * and forwards the scene to the Renderer for drawing.
+ *
+ * All GL calls assume a valid OpenGL context is current. Physics uses the
+ * Box2D C API (b2WorldId, b2BodyId, etc.).
+ */
+
 #include "finalProject.hpp"
 #include <components/renderComponent.hpp>
 #include <components/transformComponent.hpp>
@@ -8,6 +20,13 @@
 #include <core/input.hpp>
 #include <iostream>
 
+/**
+ * @brief Construct FinalProject, create physics world and initial scene.
+ *
+ * - Initializes Box2D world.
+ * - Loads default textures and sets up camera projection.
+ * - Calls generateLevel() to populate the scene with entities.
+ */
 FinalProject::FinalProject() {
 	
 	m_worldDef = b2DefaultWorldDef();
@@ -38,10 +57,23 @@ FinalProject::FinalProject() {
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(m_camera.projection)); //!< Set the projection matrix uniform in the shader
 }
 
+/**
+ * @brief Render callback forwarded to the Renderer.
+ *
+ * Forwards the internal entt::registry scene to the renderer instance.
+ */
 void FinalProject::onRender() {
 	m_renderer.render(m_scene);
 }
 
+/**
+ * @brief Per-frame update: step physics, update transforms, animation and camera.
+ *
+ * - Steps the Box2D world.
+ * - Synchronizes entity TransformComponents with physics bodies.
+ * - Handles input and animation state updates.
+ * - Advances animation timers.
+ */
 void FinalProject::onUpdate() {
 	m_subStep = 4;
 	b2World_Step(m_worldID, m_deltaTime, m_subStep);
@@ -61,6 +93,12 @@ void FinalProject::onUpdate() {
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
 
+/**
+ * @brief Create player, platforms and load sprite textures.
+ *
+ * Sets up RenderComponent, PhysicsComponent, TransformComponent and
+ * AnimationComponent instances for created entities.
+ */
 void FinalProject::generateLevel() {
 
 	TextureDescription idleTexDesc = {
@@ -81,7 +119,7 @@ void FinalProject::generateLevel() {
 
 	m_runTexHandle = m_renderer.getHandle(m_renderer.loadTexture(runTexDesc));
 
-	// m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
+	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -166,8 +204,7 @@ void FinalProject::generateLevel() {
 			.colour = m_defaultColour,
 			.pos = { 4.75f, -2.f },
 			.halfExtent = size * 0.5f,
-			.texHandle = platformTexHandle
-			//!< Using default UVs so not include in platformer construction
+			.tex_handle = platformTexHandle
 		};
 
 		m_platforms.push_back(platform);
@@ -284,10 +321,18 @@ void FinalProject::generateLevel() {
 	auto& transformComp = m_scene.emplace<TransformComponent>(m_cameraEntt);
 }
 
+/**
+ * @brief Poll input and apply forces/impulses to the player body.
+ *
+ * - Reads keyboard state using InputSystem.
+ * - Computes desired velocity and applies forces to the player's physics body.
+ * - Updates animation state (Running/Idle) based on horizontal velocity.
+ */
 void FinalProject::handleInput() {
 
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
+	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 
 	glm::vec2 targetVel = { 0.f, 0.f };
 	float speed = 3.f;
@@ -321,10 +366,14 @@ void FinalProject::handleInput() {
 	} else {
 		animationComp.animState = animStates::Idle;
 	}
-
-
 }
 
+/**
+ * @brief Map animation state to texture handles and frame counts.
+ *
+ * Sets appropriate sprite-sheet handle and frame count for the player's
+ * current animation state.
+ */
 void FinalProject::handleAnimationState()
 {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
@@ -348,39 +397,46 @@ void FinalProject::handleAnimationState()
 	}
 }
 
+/**
+ * @brief Advance sprite animation frames based on elapsed time.
+ *
+ * - Advances the animation timer.
+ * - Wraps currentFrame when it reaches frames.
+ * - Updates the RenderComponent's UV range (u/v) to select the correct frame.
+ *
+ * @param dt Delta time in seconds.
+ */
 void FinalProject::updateAnimation(float dt) {
-	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 
+	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 
-	// Advance timer
 	animationComp.timer += dt;
 
-	if (animationComp.timer >= animationComp.frameTime)
-	{
+	if (animationComp.timer >= animationComp.frameTime) {
 		animationComp.timer -= animationComp.frameTime;
-
 		animationComp.currentFrame++;
 
-		if (animationComp.currentFrame >= animationComp.frames)
-		{
+		if (animationComp.currentFrame >= animationComp.frames) {
 			animationComp.currentFrame = 0;
 		}
 	}
 
-	// Calculate UV range for current frame
 	float frameWidth = 1.0f / static_cast<float>(animationComp.frames);
 
 	float uMin = animationComp.currentFrame * frameWidth;
-
 	float uMax = uMin + frameWidth;
 
 	renderComp.u = { uMin, uMax };
-
-	// Full height of sprite sheet
 	renderComp.v = { 0.0f, 1.0f };
 }
 
+/**
+ * @brief Move camera based on player position and upload view uniform.
+ *
+ * Moves camera in discrete steps when the player crosses a bounds threshold,
+ * then updates the renderer's view uniform with the camera view matrix.
+ */
 void FinalProject::moveCamera() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
@@ -397,6 +453,12 @@ void FinalProject::moveCamera() {
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
 }
 
+/**
+ * @brief Update per-frame timing values.
+ *
+ * Updates m_currentFrame, computes m_deltaTime and stores the time for the next tick.
+ * Uses GLFW's glfwGetTime() to retrieve a high-resolution time value in seconds.
+ */
 void FinalProject::tick() {
 	m_currentFrame = glfwGetTime();
 	m_deltaTime = m_currentFrame - m_lastFrame;

@@ -5,38 +5,75 @@
 #include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>
 
+/**
+ * @file finalProject.hpp
+ * @brief Top-level application class for the final project demo.
+ *
+ * FinalProject owns the Renderer, scene registry and Box2D world. It contains
+ * logic for level generation, input handling, animation and camera control.
+ */
+
+/**
+ * @brief Simple POD representing a platform used by the level generator.
+ */
 struct Platform {
-	glm::vec4 colour{ glm::vec4(0.f) };
-	glm::vec2 pos{ glm::vec4(0.f) };
-	glm::vec2 halfExtent{ glm::vec4(0.f) };
-	glm::vec2 u{ glm::vec2(0.f, 1.f) };
-	glm::vec2 v{ glm::vec2(0.f, 1.f) };
-	uint64_t texHandle{ 0 };
+	glm::vec4 colour{ glm::vec4(0.f) }; //!< Colour applied to the platform when rendered.
+	glm::vec2 pos{ glm::vec4(0.f) }; //!< Position of the platform centre.
+	glm::vec2 halfExtent{ glm::vec4(0.f) }; //!< Half extents (half width, half height) of the platform.
+	glm::vec2 u{ glm::vec2(0.f, 1.f) }; //!< Default UV u-range (min,max) used for sprite selection.
+	glm::vec2 v{ glm::vec2(0.f, 1.f) }; //!< Default UV v-range (min,max) used for sprite selection.
+	uint64_t texHandle{ 0 }; //!< Bindless texture handle for the platform.
 };
 
+/**
+ * @brief Application class encapsulating game systems and level state.
+ */
 class FinalProject {
 public:
+	/**
+	 * @brief Construct the FinalProject instance.
+	 *
+	 * Initializes physics world, loads default textures and creates level.
+	 */
 	FinalProject();
+
+	/** @brief Default destructor. */
 	~FinalProject() = default;
+
+	/** @brief Called to render the scene. */
 	void onRender();
+
+	/** @brief Called each frame to update physics, animation and input. */
 	void onUpdate();
+
 private:
+	/** @brief Build initial level: player, platforms and tilemaps. */
 	void generateLevel();
+
+	/** @brief Poll input and apply physics impulses/forces. */
 	void handleInput();
+
+	/** @brief Select texture handle and frame counts based on animation state. */
 	void handleAnimationState();
-	void handleAnimation();
+
+	/** @brief Advance animation timers and update UVs accordingly. */
 	void updateAnimation(float dt);
+
+	/** @brief Move camera in response to player movement. */
 	void moveCamera();
+
+	/** @brief Update internal timing (delta time). */
 	void tick();
+
 private:
 	Renderer m_renderer; //!< The renderer responsible for drawing the scene
-	Scene m_scene;
+	Scene m_scene; //!< entt registry containing entities and components
 	Camera m_camera; //!< Camera instance providing view and projection matrices for rendering
-	SceneLoader m_sceneLoader;
+	SceneLoader m_sceneLoader; //!< Helper to load Tiled maps into the scene
 
-	b2WorldDef m_worldDef;
+	b2WorldDef m_worldDef; //!< Box2D world configuration
 
-	std::vector<Platform> m_platforms;
+	std::vector<Platform> m_platforms; //!< Platforms constructed by generateLevel()
 
 	/** Default values for colour and handle */
 	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
@@ -46,10 +83,10 @@ private:
 
 	/** Scene entities used in the prototype. */
 	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 
-	entt::entity m_player{ entt::null }; //!< First quad entity
-	entt::entity m_platform{ entt::null }; //!< First quad entity
+	entt::entity m_player{ entt::null }; //!< Player entity
+	entt::entity m_platform{ entt::null }; //!< Temporary platform entity during setup
 
-	b2WorldId m_worldID;
+	b2WorldId m_worldID; //!< Handle to the created Box2D world
 
 	/** Frame timing state. */
 	float m_deltaTime{ 0.00001f };
@@ -57,8 +94,10 @@ private:
 	float m_lastFrame{ 0.f };
 
 	/** Physics simulation variables */
-	float m_bounds{ 5.f };
-	int m_subStep{ 0 };
+	float m_bounds{ 5.f }; //!< Horizontal bounds used by camera stepping
+	int m_subStep{ 0 }; //!< Number of physics sub-steps per frame
 
-	GLuint m_defaultTexture{ 0 }; //!< Default texture 
+	bool m_lookingForward{ true }; //!< Player facing direction (unused placeholder)
+
+	GLuint m_defaultTexture{ 0 }; //!< Default texture id loaded at startup
 };
