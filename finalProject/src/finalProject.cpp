@@ -119,7 +119,7 @@ void FinalProject::generateLevel() {
 
 	m_runTexHandle = m_renderer.getHandle(m_renderer.loadTexture(runTexDesc));
 
-	//m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
+	m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -186,10 +186,23 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 2.f, 0.5f };
+		glm::vec2 size{ 2.f, 3.f };
 		Platform platform = {
 			.colour = m_defaultColour,
-			.pos = { -0.1f, -3.f },
+			.pos = { 0.f, -3.5f },
+			.halfExtent = size * 0.5f,
+			.texHandle = platformTexHandle
+			//!< Using default UVs so not include in platformer construction
+		};
+
+		m_platforms.push_back(platform);
+	}
+
+	{
+		glm::vec2 size{ 1.f, 0.5f };
+		Platform platform = {
+			.colour = m_defaultColour,
+			.pos = { 2.2f, -1.8f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
@@ -202,9 +215,10 @@ void FinalProject::generateLevel() {
 		glm::vec2 size{ 2.f, 0.5f };
 		Platform platform = {
 			.colour = m_defaultColour,
-			.pos = { 4.75f, -2.f },
+			.pos = { 4.6f, -1.2f },
 			.halfExtent = size * 0.5f,
-			.tex_handle = platformTexHandle
+			.texHandle = platformTexHandle
+			//!< Using default UVs so not include in platformer construction
 		};
 
 		m_platforms.push_back(platform);
@@ -213,8 +227,8 @@ void FinalProject::generateLevel() {
 	{
 		glm::vec2 size{ 2.f, 6.f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
-			.pos = { 8.25f, 1.f },
+			.colour = m_defaultColour,
+			.pos = { 8.25f, 1.2f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle,
 			//!< Using default UVs so not include in platformer construction
@@ -226,7 +240,7 @@ void FinalProject::generateLevel() {
 	{
 		glm::vec2 size{ 2.f, 3.f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.colour = m_defaultColour,
 			.pos = { 8.25f, -5.f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
@@ -237,9 +251,9 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 1.f, 0.5f };
+		glm::vec2 size{ 1.5f, 0.5f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
+			.colour = m_defaultColour,
 			.pos = { 10.5f, -3.f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
@@ -250,10 +264,10 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 1.f, 0.5f };
+		glm::vec2 size{ 1.5f, 0.5f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
-			.pos = { 12.5f, -2.f },
+			.colour = m_defaultColour,
+			.pos = { 12.5f, -2.5f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
@@ -263,10 +277,10 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 1.f, 0.5f };
+		glm::vec2 size{ 2.f, 0.5f };
 		Platform platform = {
-			.colour = glm::vec4(0.f, 0.f, 1.f, 1.f),
-			.pos = { 14.f, -1.f },
+			.colour = m_defaultColour,
+			.pos = { 15.f, -2.f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
@@ -276,10 +290,10 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 14.f, 0.5f };
+		glm::vec2 size{ 14.f, 4.f };
 		Platform platform = {
-			.colour = glm::vec4(1.f, 0.f, 0.f, 1.f),
-			.pos = { 22.f, -0.5f },
+			.colour = m_defaultColour,
+			.pos = { 24.f, -3.f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction

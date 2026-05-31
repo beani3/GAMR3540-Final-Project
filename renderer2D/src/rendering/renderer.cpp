@@ -162,8 +162,8 @@ Renderer::~Renderer() {
 void Renderer::render(Scene& scene) {
 	begin();
 	
-	auto view = scene.view<RenderComponent, TransformComponent, AnimationComponent>(); //!< Get all entities with a RenderComponent
-	view.each([&](auto& renderComp, auto& transformComp, auto& animationComp) {
+	auto view = scene.view<RenderComponent, TransformComponent>(); //!< Get all entities with a RenderComponent
+	view.each([&](auto& renderComp, auto& transformComp) {
 
 		/** Push vertices to CPU-side vertex buffer to be accessed by SSBO */
 		glm::vec2 vert;

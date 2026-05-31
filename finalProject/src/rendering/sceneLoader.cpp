@@ -14,6 +14,7 @@
 #include <sstream>
 #include <fstream>
 #include "rendering/sceneLoader.hpp"
+#include "rendering/renderer.hpp"
 #include "finalProject.hpp"
 #include <nlohmann/json.hpp>
 #include <components/renderComponent.hpp>
@@ -107,22 +108,31 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 					entt::entity tile = scene.create();
 					auto& renderComp = scene.emplace<RenderComponent>(tile);
 
-					renderComp.halfExtent = tileSize * 0.5f;
+					/*renderComp.halfExtent = tileSize * 0.5f;
 					renderComp.pos = { i * tileSize.x, ((layer["height"].get<int>() - 1 - j) * tileSize.y) };
 					
-					renderComp.u = { u0, v0 };
-					renderComp.v = { u1, v1 };
+					renderComp.u = { 0, 1 };
+					renderComp.v = { 0, 1 };
 
 					renderComp.colour = glm::vec4(1.f);
 					renderComp.textureHandle = tilemapHandle;
 
-					auto& transformComp = scene.emplace<TransformComponent>(tile);
+					auto& transformComp = scene.emplace<TransformComponent>(tile);*/
 				}
 			}
 		}
 		else if (layer["type"] == "objectgroup")
 		{
+			TextureDescription platformTexDesc = {
+				.src = "./assets/textures/missing_texture.png",
+				.width = 512,
+				.height = 512,
+				.channels = 4
+			};
+
+			GLuint platformTexHandle = m_renderer.getHandle(m_renderer.loadTexture(platformTexDesc));
 			float sf = 1.f / 100.f;
+
 			for (auto& object : layer["objects"])
 			{
 				if (object["type"] == "Collider")
@@ -136,12 +146,23 @@ void SceneLoader::LoadScene(Scene& scene, std::filesystem::path filepath, b2Worl
 						}
 					}
 
-					b2BodyDef groundDef = b2DefaultBodyDef();
+					/*b2BodyDef groundDef = b2DefaultBodyDef();
 					groundDef.position = { object["x"].get<float>() * sf, object["y"].get<float>() * sf };
 					b2BodyId groundID = b2CreateBody(worldID, &groundDef);
 					b2Polygon groundBox = b2MakeBox(object["width"].get<int>() * sf, object["height"].get<int>() * sf);
 					b2ShapeDef groundShapeDef = b2DefaultShapeDef();
 					b2CreatePolygonShape(groundID, &groundShapeDef, &groundBox);
+
+					entt::entity platform = scene.create();
+
+					auto& renderComp = scene.emplace<RenderComponent>(platform);
+
+					renderComp.colour = glm::vec4(1.f);
+					renderComp.pos = { groundDef.position.x, groundDef.position.y };
+					renderComp.halfExtent = glm::vec2(object["width"].get<float>() * sf, object["height"].get<float>() * sf);
+					renderComp.textureHandle = platformTexHandle;
+
+					auto& transformComp = scene.emplace<TransformComponent>(platform);*/
 				}
 			}
 		}
