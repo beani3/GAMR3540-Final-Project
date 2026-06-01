@@ -4,28 +4,26 @@
 
 /**
  * @file application.hpp
- * @brief application entry wrapper.
+ * @brief Application entry wrapper.
  *
  * Contains the `Application` class which is responsible for initializing
- * subsystems (window, renderer, etc.) and driving the
- * main loop.
+ * subsystems (window, renderer, etc.) and driving the main loop.
  */
 
- /**
-  * @brief Simple application class.
-  *
-  * The `Application` class owns the platform/window wrapper and exposes
-  * simple lifecycle methods to initialize resources and run the
-  * application's main loop.
-  */
+/**
+ * @brief Simple application class.
+ *
+ * The `Application` class owns the platform/window wrapper and exposes
+ * lifecycle methods to initialize resources and run the application's
+ * main loop. It also links the InputSystem to the created window instance.
+ */
 class Application {
 public:
 	/**
 	 * @brief Initialize the application.
 	 *
-	 * This should set up the window, renderer and any other resources
-	 * required before entering the main loop. It is safe to call
-	 * repeatedly as long as resources are guarded appropriately.
+	 * This sets up the window, the InputSystem and constructs the FinalProject
+	 * instance. After successful init, run() may be called to start the main loop.
 	 */
 	void init();
 
@@ -33,10 +31,15 @@ public:
 	 * @brief Run the application's main loop.
 	 *
 	 * This will poll events, update state and render frames until the
-	 * window indicates it should close. Control returns when the loop exits.
+	 * window indicates it should close or the user requests exit.
 	 */
 	void run();
 
+	/**
+	 * @brief Handle global key presses (application-level).
+	 *
+	 * Checks for keys such as Escape and performs application-level actions.
+	 */
 	void onKeyPressed();
 private:
 	/**
@@ -54,5 +57,5 @@ private:
 	 * `openWindow()`, `onUpdate()` and `shouldClose()`.
 	 */
 	Window m_window;
-	FinalProject* m_finalProject{ nullptr };
+	FinalProject* m_finalProject{ nullptr }; //!< Owned pointer to the game instance
 };

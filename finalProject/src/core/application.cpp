@@ -4,20 +4,24 @@
 
 /**
  * @file application.cpp
- * @brief Implementation of the application lifecycle.
+ * @brief Application lifecycle implementation.
  *
- * Sets up window properties, initializes the window subsystem, and
- * runs the main loop until the window requests closure.
+ * The Application wrapper is responsible for bootstrapping subsystems (Window,
+ * Input, game) and driving the main loop. It performs minimal per-frame
+ * coordination: update, render and check for global exit input.
  */
 
- /**
-  * @brief Initialize the application.
-  *
-  * Configures window properties (title, size, resizability), initializes
-  * the platform window subsystem and opens the application window.
-  * After successful initialization, sets the internal running flag so
-  * the main loop in `run()` will execute.
-  */
+/**
+ * @brief Initialize the application and subsystems.
+ *
+ * Actions:
+ * - Configure WindowProperties (title, size, resizable).
+ * - Initialize and open the platform window.
+ * - Wire InputSystem to the window instance.
+ * - Instantiate the FinalProject game object.
+ *
+ * After successful initialization, m_isRunning is set to true so run() will execute.
+ */
 void Application::init() {
 	// Configure window properties
 	WindowProperties winProp;
@@ -37,9 +41,12 @@ void Application::init() {
 /**
  * @brief Run the application's main loop.
  *
- * Repeatedly polls window events and updates the window until a close
- * request is detected. When `m_window.shouldClose()` returns true, the
- * loop exits and the application will stop running.
+ * Loop behaviour:
+ * - While running, poll/dispatch window events and update the game.
+ * - Call FinalProject::onRender() and FinalProject::onUpdate() each frame.
+ * - When the window is requested to close or Escape is pressed, exit the loop.
+ *
+ * On exit, terminate GLFW to clean up the platform resources.
  */
 void Application::run() {
 
@@ -56,6 +63,12 @@ void Application::run() {
 	glfwTerminate();
 }
 
+/**
+ * @brief Global key handling (Escape to quit).
+ *
+ * Called from the main loop to check for application-level key commands.
+ * This is intentionally minimal and forwards per-frame input to the game.
+ */
 void Application::onKeyPressed() {
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_ESCAPE)) {
 		std::cout << "Exiting program" << std::endl;

@@ -1,13 +1,17 @@
 /**
  * @file finalProject.cpp
- * @brief Implementation of FinalProject: game setup, update and rendering.
+ * @brief FinalProject implementation: game setup, update and rendering.
  *
- * FinalProject owns the scene, renderer and physics world. It creates player
- * and platform entities, steps physics, handles input and animation state,
- * and forwards the scene to the Renderer for drawing.
+ * This translation unit implements the FinalProject class which:
+ * - Owns the entt::registry scene, Renderer and Box2D world.
+ * - Creates player, platforms and optional tile maps.
+ * - Steps physics, synchronizes transforms, handles input, animation and camera movement.
  *
- * All GL calls assume a valid OpenGL context is current. Physics uses the
- * Box2D C API (b2WorldId, b2BodyId, etc.).
+ * Notes:
+ * - All OpenGL calls assume a valid GL context is current on the calling thread.
+ * - Box2D usage here uses the C API (b2WorldId / b2BodyId).
+ * - The renderer provides texture-loading and bindless handle helpers; texture
+ *   object lifetime is managed by the caller/creator in this module (not the renderer).
  */
 
 #include "finalProject.hpp"
@@ -23,9 +27,13 @@
 /**
  * @brief Construct FinalProject, create physics world and initial scene.
  *
- * - Initializes Box2D world.
- * - Loads default textures and sets up camera projection.
- * - Calls generateLevel() to populate the scene with entities.
+ * Responsibilities:
+ * - Initialize Box2D world using b2DefaultWorldDef().
+ * - Load default textures and acquire bindless handles.
+ * - Create optional splash screen and call generateLevel() to populate entities.
+ * - Configure the renderer's view and projection uniforms.
+ *
+ * Throws: None directly, but underlying resource loaders may throw std::runtime_error.
  */
 FinalProject::FinalProject() {
 	
@@ -62,8 +70,6 @@ FinalProject::FinalProject() {
 
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
 	m_camera.projection = glm::ortho(-5.12f, 5.12f, -4.f, 4.f);
-	//m_camera.projection = glm::ortho(-10.24f, 10.24f, -8.f, 8.f);
-	//m_camera.projection = glm::ortho(-20.48f, 20.48f, -16.f, 16.f);
 
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
@@ -73,21 +79,25 @@ FinalProject::FinalProject() {
 }
 
 /**
- * @brief Render callback forwarded to the Renderer.
+ * @brief Render callback forwarded to Renderer.
  *
- * Forwards the internal entt::registry scene to the renderer instance.
+ * Calls Renderer::render with the internal scene registry.
  */
 void FinalProject::onRender() {
 	m_renderer.render(m_scene);
 }
 
 /**
- * @brief Per-frame update: step physics, update transforms, animation and camera.
+ * @brief Per-frame update: physics, transforms, input, animation and camera.
  *
- * - Steps the Box2D world.
- * - Synchronizes entity TransformComponents with physics bodies.
- * - Handles input and animation state updates.
- * - Advances animation timers.
+ * Steps the Box2D world, synchronizes the player TransformComponent with the
+ * physics body, then runs game logic only when the game state is `inGame`.
+ *
+ * Sequence:
+ *  - Step physics (with m_subStep subdivisions).
+ *  - If in splash state and SPACE pressed, remove splash and enter inGame.
+ *  - If inGame: update transforms, camera, input, failure handling, animation.
+ *  - Finally update timing with tick().
  */
 void FinalProject::onUpdate() {
 	m_subStep = 4;
@@ -118,10 +128,13 @@ void FinalProject::onUpdate() {
 }
 
 /**
- * @brief Create player, platforms and load sprite textures.
+ * @brief Populate scene with player, platforms and sprite resources.
  *
- * Sets up RenderComponent, PhysicsComponent, TransformComponent and
- * AnimationComponent instances for created entities.
+ * Loads sprite-sheets and registers their bindless handles, creates the player
+ * entity with physics and animation components, and builds a set of platform
+ * entities used in the level.
+ *
+ * Exceptions: texture loading may throw; callers should ensure appropriate error handling.
  */
 void FinalProject::generateLevel() {
 
@@ -161,7 +174,6 @@ void FinalProject::generateLevel() {
 
 		renderComp.textureHandle = m_idleTexHandle;
 		renderComp.colour = m_defaultColour;
-		//renderComp.colour = glm::vec4(1.f, 0.f, 0.f, 1.f);
 
 		auto& physicsComp = m_scene.emplace<PhysicsComponent>(m_player);
 
@@ -364,9 +376,12 @@ void FinalProject::generateLevel() {
 /**
  * @brief Poll input and apply forces/impulses to the player body.
  *
- * - Reads keyboard state using InputSystem.
- * - Computes desired velocity and applies forces to the player's physics body.
- * - Updates animation state (Running/Idle) based on horizontal velocity.
+ * - Reads InputSystem for movement and jump keys.
+ * - Applies linear impulses for jumping and forces for horizontal movement.
+ * - Manages a double-jump gate with m_canJump and m_jumpCount timers.
+ * - Flips player scale when changing facing direction (applies immediately).
+ *
+ * All input polling clears InputSystem::m_keyStates to avoid stuck keys.
  */
 void FinalProject::handleInput() {
 
@@ -437,10 +452,10 @@ void FinalProject::handleInput() {
 }
 
 /**
- * @brief Map animation state to texture handles and frame counts.
+ * @brief Map animation state to sprite-sheet handles and frames.
  *
- * Sets appropriate sprite-sheet handle and frame count for the player's
- * current animation state.
+ * Updates RenderComponent.textureHandle and AnimationComponent.frames to
+ * choose the appropriate sprite sheet and frame count for the current state.
  */
 void FinalProject::handleAnimationState()
 {
@@ -471,8 +486,6 @@ void FinalProject::handleAnimationState()
  * - Advances the animation timer.
  * - Wraps currentFrame when it reaches frames.
  * - Updates the RenderComponent's UV range (u/v) to select the correct frame.
- *
- * @param dt Delta time in seconds.
  */
 void FinalProject::updateAnimation() {
 
@@ -502,8 +515,8 @@ void FinalProject::updateAnimation() {
 /**
  * @brief Move camera based on player position and upload view uniform.
  *
- * Moves camera in discrete steps when the player crosses a bounds threshold,
- * then updates the renderer's view uniform with the camera view matrix.
+ * The camera moves in discrete steps when the player crosses the bounds
+ * threshold; the view matrix is then uploaded to the renderer shader.
  */
 void FinalProject::moveCamera() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
@@ -531,6 +544,12 @@ void FinalProject::moveCamera() {
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
 }
 
+/**
+ * @brief Reset player to checkpoint when falling out of bounds.
+ *
+ * If player's body Y position drops below a safety threshold, the body is
+ * teleported back to the last recorded checkpoint and given a small impulse.
+ */
 void FinalProject::handleFailStates() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 

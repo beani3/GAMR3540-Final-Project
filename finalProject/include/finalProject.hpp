@@ -5,14 +5,20 @@
 #include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>
 
-enum GameStates { begin, inGame};
+enum GameStates { begin, inGame };
 
 /**
  * @file finalProject.hpp
  * @brief Top-level application class for the final project demo.
  *
- * FinalProject owns the Renderer, scene registry and Box2D world. It contains
- * logic for level generation, input handling, animation and camera control.
+ * FinalProject owns the Renderer, the entt::registry scene and Box2D world.
+ * It encapsulates level creation, input handling, animation, camera control
+ * and the per-frame update/render lifecycle.
+ *
+ * Important notes:
+ * - The renderer is used for loading textures and rendering; texture GLuints
+ *   are obtained and bindless handles are used on RenderComponents.
+ * - Physics uses the Box2D C API; world and bodies are referenced by id handles.
  */
 
 /**
@@ -29,6 +35,12 @@ struct Platform {
 
 /**
  * @brief Application class encapsulating game systems and level state.
+ *
+ * Public API:
+ * - FinalProject() - initializes world, loads textures and constructs the level.
+ * - onRender(), onUpdate() - per-frame hooks invoked by the Application wrapper.
+ *
+ * Internally manages entity creation and component wiring (Render/Transform/Physics/Animation).
  */
 class FinalProject {
 public:
@@ -64,6 +76,7 @@ private:
 	/** @brief Move camera in response to player movement. */
 	void moveCamera();
 
+	/** @brief Handle fail/reset conditions (e.g. falling out of world). */
 	void handleFailStates();
 
 	/** @brief Update internal timing (delta time). */
@@ -110,5 +123,5 @@ private:
 
 	GLuint m_defaultTexture{ 0 }; //!< Default texture id loaded at startup
 
-	bool m_canJump{ true };
+	bool m_canJump{ true }; //!< Double-jump gating flag
 };
