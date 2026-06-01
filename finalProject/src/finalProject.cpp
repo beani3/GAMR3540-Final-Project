@@ -47,9 +47,15 @@ FinalProject::FinalProject() {
 		.height = 512,
 		.channels = 4
 	};
+	m_defaultTextureHandle = m_renderer.getHandle(m_renderer.loadTexture(defaultTexDesc)); //!< Get texture handle for bindless textures (not used in shader yet)
 
-	m_defaultTexture = m_renderer.loadTexture(defaultTexDesc); //!< Load default texture to ensure m_defaultTextureHandle is valid for use in shader
-	m_defaultTextureHandle = m_renderer.getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
+	TextureDescription splashscreenTexDesc = {
+		.src = "./assets/textures/splashscreen.png",
+		.width = 512,
+		.height = 512,
+		.channels = 4
+	};
+	m_splashscreenTexHandle = m_renderer.getHandle(m_renderer.loadTexture(splashscreenTexDesc));
 
 	m_splashscreen = m_scene.create();
 
@@ -62,7 +68,7 @@ FinalProject::FinalProject() {
 		renderComp.pos = { pos.x, pos.y };
 		renderComp.halfExtent = size * 0.5f;
 
-		renderComp.textureHandle = m_defaultTextureHandle;
+		renderComp.textureHandle = m_splashscreenTexHandle;
 		renderComp.colour = m_defaultColour;
 	}
 
@@ -106,7 +112,7 @@ void FinalProject::onUpdate() {
 	auto& transformComp = m_scene.get<TransformComponent>(m_player);
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 
-	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE) && m_gameStates == GameStates::begin) {
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_ENTER) && m_gameStates == GameStates::begin) {
 		m_scene.destroy(m_splashscreen);
 		m_gameStates = GameStates::inGame;
 	}
