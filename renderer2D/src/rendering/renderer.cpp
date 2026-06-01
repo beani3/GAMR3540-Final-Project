@@ -359,6 +359,5 @@ GLuint64 Renderer::getHandle(GLuint texture) {
 	GLuint64 handle = 0;
 	handle = glGetTextureHandleARB(texture); //!< Get texture handle for bindless textures
 	glMakeTextureHandleResidentARB(handle); //!< Make texture handle resident for shader access
-	std::cout << handle << std::endl;
 	return handle;
 }

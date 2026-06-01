@@ -1,5 +1,6 @@
 #include "core/application.hpp"
 #include <core/input.hpp>
+#include <iostream>
 
 /**
  * @file application.cpp
@@ -50,7 +51,14 @@ void Application::run() {
 		m_finalProject->onRender();
 		m_finalProject->onUpdate();
 		m_window.onUpdate();
+		onKeyPressed();
 	}
 	glfwTerminate();
 }
 
+void Application::onKeyPressed() {
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_ESCAPE)) {
+		std::cout << "Exiting program" << std::endl;
+		m_isRunning = false;
+	}
+}

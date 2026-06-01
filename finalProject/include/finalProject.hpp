@@ -5,6 +5,8 @@
 #include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>
 
+enum GameStates { begin, inGame};
+
 /**
  * @file finalProject.hpp
  * @brief Top-level application class for the final project demo.
@@ -57,10 +59,12 @@ private:
 	void handleAnimationState();
 
 	/** @brief Advance animation timers and update UVs accordingly. */
-	void updateAnimation(float dt);
+	void updateAnimation();
 
 	/** @brief Move camera in response to player movement. */
 	void moveCamera();
+
+	void handleFailStates();
 
 	/** @brief Update internal timing (delta time). */
 	void tick();
@@ -76,18 +80,23 @@ private:
 	std::vector<Platform> m_platforms; //!< Platforms constructed by generateLevel()
 
 	/** Default values for colour and handle */
-	glm::vec4 m_defaultColour{ glm::vec4(1.0) };
+	glm::vec4 m_defaultColour{ glm::vec4(1.f) };
 	uint64_t m_defaultTextureHandle{ 0 };
+	uint64_t m_splashscreenTexHandle{ 0 };
 	uint64_t m_runTexHandle{ 0 };
 	uint64_t m_idleTexHandle{ 0 };
 
+	glm::vec2 m_checkpoint{ glm::vec2(0.f) };
+
 	/** Scene entities used in the prototype. */
+	entt::entity m_splashscreen;
 	entt::entity m_cameraEntt{ entt::null }; //!< Camera entity 
 	entt::entity m_player{ entt::null }; //!< Player entity
 	entt::entity m_platform{ entt::null }; //!< Temporary platform entity during setup
 
 	b2WorldId m_worldID; //!< Handle to the created Box2D world
 
+	GameStates m_gameStates{ GameStates::begin };
 	/** Frame timing state. */
 	float m_deltaTime{ 0.00001f };
 	float m_currentFrame{ 0.f };
@@ -95,9 +104,11 @@ private:
 
 	/** Physics simulation variables */
 	float m_bounds{ 5.f }; //!< Horizontal bounds used by camera stepping
+	float m_timer{ 0.f };
+	int m_jumpCount{ 0 };
 	int m_subStep{ 0 }; //!< Number of physics sub-steps per frame
 
-	bool m_lookingForward{ true }; //!< Player facing direction (unused placeholder)
-
 	GLuint m_defaultTexture{ 0 }; //!< Default texture id loaded at startup
+
+	bool m_canJump{ true };
 };

@@ -36,6 +36,8 @@ public:
 	 * window indicates it should close. Control returns when the loop exits.
 	 */
 	void run();
+
+	void onKeyPressed();
 private:
 	/**
 	 * @brief Indicates whether the main loop is currently running.

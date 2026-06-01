@@ -43,6 +43,21 @@ FinalProject::FinalProject() {
 	m_defaultTexture = m_renderer.loadTexture(defaultTexDesc); //!< Load default texture to ensure m_defaultTextureHandle is valid for use in shader
 	m_defaultTextureHandle = m_renderer.getHandle(m_defaultTexture); //!< Get texture handle for bindless textures (not used in shader yet)
 
+	m_splashscreen = m_scene.create();
+
+	if (m_gameStates == GameStates::begin) {
+		auto& renderComp = m_scene.emplace<RenderComponent>(m_splashscreen);
+		auto& transformComp = m_scene.emplace<TransformComponent>(m_splashscreen);
+
+		glm::vec2 pos = { 0.f, 0.f };
+		glm::vec2 size = { 10.5f, 8.f };
+		renderComp.pos = { pos.x, pos.y };
+		renderComp.halfExtent = size * 0.5f;
+
+		renderComp.textureHandle = m_defaultTextureHandle;
+		renderComp.colour = m_defaultColour;
+	}
+
 	generateLevel();
 
 	m_camera.view = glm::mat4(1.f); //!< Identity view matrix (no transformation)
@@ -81,14 +96,23 @@ void FinalProject::onUpdate() {
 	auto& transformComp = m_scene.get<TransformComponent>(m_player);
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 
-	b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
-	transformComp.translation = { bodyPos.x, bodyPos.y };
-	transformComp.recalc();
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE) && m_gameStates == GameStates::begin) {
+		m_scene.destroy(m_splashscreen);
+		m_gameStates = GameStates::inGame;
+	}
 
-	moveCamera();
-	handleInput();
-	handleAnimationState();
-	updateAnimation(m_deltaTime);
+	if (m_gameStates == GameStates::inGame) {
+
+		b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
+		transformComp.translation = { bodyPos.x, bodyPos.y };
+		transformComp.recalc();
+
+		moveCamera();
+		handleInput();
+		handleFailStates();
+		handleAnimationState();
+		updateAnimation();
+	}
 
 	tick(); //!< Ensure this is at the bottom of the update loop to calculate delta time for the next frame
 }
@@ -119,7 +143,7 @@ void FinalProject::generateLevel() {
 
 	m_runTexHandle = m_renderer.getHandle(m_renderer.loadTexture(runTexDesc));
 
-	m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
+	// m_sceneLoader.LoadScene(m_scene, "./assets/textures/kennyAsset/renderer-demo-map.json", m_worldID);
 
 	m_player = m_scene.create();
 	{
@@ -161,6 +185,8 @@ void FinalProject::generateLevel() {
 		transformComp.rotation = glm::radians(0.f);
 		transformComp.scale = glm::vec2(1.f);
 		transformComp.recalc(); //!< Recalculate transform matrix based on translation, rotation and scale
+
+		m_checkpoint = { bodyPos.x, bodyPos.y };
 	}
 
 	TextureDescription platformTexDesc = {
@@ -346,22 +372,41 @@ void FinalProject::handleInput() {
 
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
+	auto& transformComp = m_scene.get<TransformComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 
 	glm::vec2 targetVel = { 0.f, 0.f };
 	float speed = 3.f;
 
 	bool keyPressed{ false };
-	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A)) {
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A) || InputSystem::get().isKeyPressedPoll(GLFW_KEY_LEFT)) {
 		targetVel.x -= speed;
 		keyPressed = true;
 	}
-	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D)) {
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D) || InputSystem::get().isKeyPressedPoll(GLFW_KEY_RIGHT)) {
 		targetVel.x += speed;
 		keyPressed = true;
 	}
-	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE)) {
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_SPACE) && m_canJump) {
 		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 1.f), true);
+		m_jumpCount++;
+		
+		if (m_jumpCount == 2) {
+			m_canJump = false;
+		}
+	}
+	if (!m_canJump) {
+		m_timer += m_deltaTime;
+
+		if (m_timer >= 1.f) {
+			m_canJump = true;
+			m_jumpCount = 0;
+			m_timer = 0.f;
+		}
+	}
+	if (InputSystem::get().isKeyPressed(GLFW_KEY_R)) {
+		b2Body_SetTransform(physicsComp.id, b2Vec2(-4.5f, 0.f), b2Body_GetRotation(physicsComp.id));
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, -0.1f), true);
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
@@ -374,6 +419,15 @@ void FinalProject::handleInput() {
 	b2Vec2 f(force.x, force.y);
 
 	if(keyPressed) b2Body_ApplyForceToCenter(physicsComp.id, f, true);
+
+	if (std::abs(b2Vel.x < -0.1f)) {
+		transformComp.scale = glm::vec2(-1, 1);
+		transformComp.recalc();
+	}
+	else {
+		transformComp.scale = glm::vec2(1.f, 1.f);
+		transformComp.recalc();
+	}
 
 	if (std::abs(b2Vel.x) > 0.1f) {
 		animationComp.animState = animStates::Running;
@@ -420,12 +474,12 @@ void FinalProject::handleAnimationState()
  *
  * @param dt Delta time in seconds.
  */
-void FinalProject::updateAnimation(float dt) {
+void FinalProject::updateAnimation() {
 
 	auto& animationComp = m_scene.get<AnimationComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 
-	animationComp.timer += dt;
+	animationComp.timer += m_deltaTime;
 
 	if (animationComp.timer >= animationComp.frameTime) {
 		animationComp.timer -= animationComp.frameTime;
@@ -455,16 +509,35 @@ void FinalProject::moveCamera() {
 	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
 	auto& renderComp = m_scene.get<RenderComponent>(m_player);
 	auto& cameraTransform = m_scene.get<TransformComponent>(m_cameraEntt);
+	b2Vec2 bodyPos = b2Body_GetPosition(physicsComp.id);
 
 	if (b2Body_GetPosition(physicsComp.id).x - renderComp.halfExtent.x > m_bounds) {
 		cameraTransform.translation += glm::vec2(10.f, 0.f);
 		cameraTransform.recalc();
 		m_bounds += 10.f;
+
+		m_checkpoint = { bodyPos.x + 0.1f, bodyPos.y };
 	}
-	
+	if (b2Body_GetPosition(physicsComp.id).x - renderComp.halfExtent.x < m_bounds - 10.f) {
+		cameraTransform.translation -= glm::vec2(10.f, 0.f);
+		cameraTransform.recalc();
+		m_bounds -= 10.f;
+
+		m_checkpoint = { bodyPos.x + 0.1f, bodyPos.y };
+	}
+
 	m_camera.updateView(cameraTransform.transform);
 	GLuint viewLoc = glGetUniformLocation(m_renderer.getShaderID(), "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(m_camera.view)); //!< Set the view matrix uniform in the shader
+}
+
+void FinalProject::handleFailStates() {
+	auto& physicsComp = m_scene.get<PhysicsComponent>(m_player);
+
+	if (b2Body_GetPosition(physicsComp.id).y < -5.f) {
+		b2Body_SetTransform(physicsComp.id, { m_checkpoint.x, m_checkpoint.y }, b2Body_GetRotation(physicsComp.id));
+		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, -0.1f), true);
+	}
 }
 
 /**
