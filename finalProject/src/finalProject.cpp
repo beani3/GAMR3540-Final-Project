@@ -334,10 +334,10 @@ void FinalProject::generateLevel() {
 	}
 
 	{
-		glm::vec2 size{ 14.f, 4.f };
+		glm::vec2 size{ 8.5f, 4.f };
 		Platform platform = {
 			.colour = m_defaultColour,
-			.pos = { 24.f, -3.f },
+			.pos = { 20.75f, -3.5f },
 			.halfExtent = size * 0.5f,
 			.texHandle = platformTexHandle
 			//!< Using default UVs so not include in platformer construction
@@ -400,11 +400,11 @@ void FinalProject::handleInput() {
 	float speed = 3.f;
 
 	bool keyPressed{ false };
-	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A) || InputSystem::get().isKeyPressedPoll(GLFW_KEY_LEFT)) {
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_A) && m_canMove || InputSystem::get().isKeyPressedPoll(GLFW_KEY_LEFT) && m_canMove) {
 		targetVel.x -= speed;
 		keyPressed = true;
 	}
-	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D) || InputSystem::get().isKeyPressedPoll(GLFW_KEY_RIGHT)) {
+	if (InputSystem::get().isKeyPressedPoll(GLFW_KEY_D) && m_canMove || InputSystem::get().isKeyPressedPoll(GLFW_KEY_RIGHT) && m_canMove) {
 		targetVel.x += speed;
 		keyPressed = true;
 	}
@@ -412,14 +412,14 @@ void FinalProject::handleInput() {
 		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, 1.f), true);
 		m_jumpCount++;
 		
-		if (m_jumpCount == 2) {
+		if (m_jumpCount == 1) {
 			m_canJump = false;
 		}
 	}
 	if (!m_canJump) {
 		m_timer += m_deltaTime;
 
-		if (m_timer >= 1.f) {
+		if (m_timer >= 0.5f) {
 			m_canJump = true;
 			m_jumpCount = 0;
 			m_timer = 0.f;
@@ -427,7 +427,17 @@ void FinalProject::handleInput() {
 	}
 	if (InputSystem::get().isKeyPressed(GLFW_KEY_R)) {
 		b2Body_SetTransform(physicsComp.id, b2Vec2(-4.5f, 0.f), b2Body_GetRotation(physicsComp.id));
-		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, -0.1f), true);
+		b2Body_SetLinearVelocity(physicsComp.id, b2Vec2(0.f));
+		m_canMove = false;
+
+		if (!m_canMove) {
+			m_timer += m_deltaTime;
+
+			if (m_timer > 0.5f) {
+				m_canMove = true;
+				m_timer = 0.f;
+			}
+		}
 	}
 	InputSystem::get().m_keyStates.clear(); //!< Prevents stuck input register
 
@@ -561,7 +571,23 @@ void FinalProject::handleFailStates() {
 
 	if (b2Body_GetPosition(physicsComp.id).y < -5.f) {
 		b2Body_SetTransform(physicsComp.id, { m_checkpoint.x, m_checkpoint.y }, b2Body_GetRotation(physicsComp.id));
-		b2Body_ApplyLinearImpulseToCenter(physicsComp.id, b2Vec2(0.f, -0.1f), true);
+		b2Body_SetLinearVelocity(physicsComp.id, b2Vec2(0.f));
+		m_canMove = false;
+	}
+
+	if (b2Body_GetPosition(physicsComp.id).y > 5.f) {
+		b2Body_SetTransform(physicsComp.id, { m_checkpoint.x, m_checkpoint.y }, b2Body_GetRotation(physicsComp.id));
+		b2Body_SetLinearVelocity(physicsComp.id, b2Vec2(0.f));
+		m_canMove = false;
+	}
+
+	if (!m_canMove) {
+		m_timer += m_deltaTime;
+
+		if (m_timer > 0.5f) {
+			m_canMove = true;
+			m_timer = 0.f;
+		}
 	}
 }
 

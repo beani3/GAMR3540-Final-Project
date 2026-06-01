@@ -124,4 +124,5 @@ private:
 	GLuint m_defaultTexture{ 0 }; //!< Default texture id loaded at startup
 
 	bool m_canJump{ true }; //!< Double-jump gating flag
+	bool m_canMove{ true };
 };
