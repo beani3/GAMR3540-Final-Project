@@ -1,3 +1,23 @@
+# Final Project - 2D Renderer with Demonstration
+### Project Overview
+This project focused on the development of a custom 2D renderer, building upon the design and prototype created in the first project deliverable. The renderer was implemented as a game-related software artefact capable of supporting key rendering features such as sprite drawing, texture management, transformations, and camera systems. Throughout development, modern software engineering practices and game development methodologies were applied to produce a functional, maintainable, and extensible rendering framework.
+
+The completed renderer was tested and evaluated against its original objectives to assess functionality, performance, and overall effectiveness. A reflective report critically discussed the design decisions made throughout development, the technical challenges encountered, and the solutions implemented. The project concluded with a viva demonstration that showcased the renderer's features and provided an overview of the development journey, highlighting the application of research, problem-solving skills, and technical communication within a games development context.
+
+---
+### What I Learned 
+- Utilisation of SSBOs for programmable vertex pulling.
+- Appropriate use of bindless textures compared to texture slots.
+- Reading JSON to generate tilemaps.
+- Batch rendering with instances using **gl_VertexID** and **gl_InstanceID**.
+- Managing time to achieve a finished product in a reasonable timeframe.
+---
+### Running and Using The Application
+Upon dowloading the project, run the ```runCmake.bat``` and open the ```finalProject.sln```. Alternatively, you can download the prebuilt project and simply run the ```finalProject.exe```.
+- **Movement:** A, Arrow Key Left, D, Arrow Key Right, SPACE.
+- **Aditional Key Binds**: R - Reset to start
+
+---
 #### De Montfort Univerity - P2802744
 # 2D Renderer with Demonstration TDD
 ## Contents
@@ -26,6 +46,7 @@
       - [Bindless Textures](#bindless-textures)
   - [Code Orgainisation Overview (UML)](#code-orgainisation-overview-uml)
   - [Bibliography](#bibliography)
+  ---
 ## Technical Goals
 *The technical goals are a list of objectives. They define what is expected to achieve in relation to the code, and renderer*
 - Implement a functional 2D renderer using SSBOs, programmable vertex pulling, and bindless textures.
