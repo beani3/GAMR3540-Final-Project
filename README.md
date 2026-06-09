@@ -1,4 +1,4 @@
-# Final Project - 2D Renderer with Demonstration
+# Final Project
 ### Project Overview
 This project focused on the development of a custom 2D renderer, building upon the design and prototype created in the first project deliverable. The renderer was implemented as a game-related software artefact capable of supporting key rendering features such as sprite drawing, texture management, transformations, and camera systems. Throughout development, modern software engineering practices and game development methodologies were applied to produce a functional, maintainable, and extensible rendering framework.
 
@@ -21,8 +21,6 @@ Upon dowloading the project, run the ```runCmake.bat``` and open the ```finalPro
 #### De Montfort Univerity - P2802744
 # 2D Renderer with Demonstration TDD
 ## Contents
-- [2D Renderer with Demonstration TDD](#2d-renderer-with-demonstration-tdd)
-  - [Contents](#contents)
   - [Technical Goals](#technical-goals)
   - [Technical Risks](#technical-risks)
   - [Code Style Guidelines](#code-style-guidelines)
