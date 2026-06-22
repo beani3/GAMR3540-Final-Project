@@ -1,6 +1,6 @@
 #pragma once
 #include <glm/glm.hpp>
-#include <rendering/Renderer.hpp>
+#include <rendering/renderer.hpp>
 #include <rendering/camera.hpp>
 #include "rendering/sceneLoader.hpp"
 #include <box2d/box2d.h>

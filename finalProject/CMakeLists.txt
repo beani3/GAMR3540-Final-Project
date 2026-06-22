@@ -15,14 +15,14 @@ set (PROJECT_SHADER_FILES
 # Header Files
 set (PROJECT_HEADER_FILES
 	"include/core/application.hpp"
-	"include/rendering/sceneLoader.hpp"
+	#"include/rendering/sceneLoader.hpp"
 	"include/finalProject.hpp"
 )
 
 # Source Files
 set (PROJECT_SOURCE_FILES
 	"src/core/application.cpp"
-	"src/rendering/sceneLoader.cpp"
+	#"src/rendering/sceneLoader.cpp"
 	"src/finalProject.cpp"
 	"src/main.cpp"
 )
