@@ -29,6 +29,13 @@ set (PROJECT_SOURCE_FILES
 
 # Add excutable target and include directory
 add_executable(${Demo_NAME} ${PROJECT_SOURCE_FILES} ${PROJECT_HEADER_FILES})
+
+add_custom_command(TARGET ${Demo_NAME} POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_directory
+		${CMAKE_CURRENT_SOURCE_DIR}/assets
+		$<TARGET_FILE_DIR:${Demo_NAME}>/assets
+)
+
 target_include_directories(${Demo_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(${Demo_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/finalProject/include")
 

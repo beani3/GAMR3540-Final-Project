@@ -61,13 +61,13 @@ Renderer::Renderer() {
 	/** Bind Vertex Shader */
 	GLuint vs = 0;
 	// const std::filesystem::path vsSrc = "/run/media/storlaxLin/Repos/GAMR3540-Final-Project/finalProject/assets/shaders/texturedQuadVert.glsl";
-	const std::filesystem::path vsSrc = "./finalProject/assets/shaders/texturedQuadVert.glsl";
+	const std::filesystem::path vsSrc = "./assets/shaders/texturedQuadVert.glsl";
 	vs = CompileShader(vs, vsSrc, GL_VERTEX_SHADER);
 
 	/** Bind Fragment Shader */
 	GLuint fs = 0;
 	// const std::filesystem::path fsSrc = "/run/media/storlaxLin/Repos/GAMR3540-Final-Project/finalProject/assets/shaders/texturedQuadFrag.glsl";
-	const std::filesystem::path fsSrc = "./finalProject/assets/shaders/texturedQuadFrag.glsl";
+	const std::filesystem::path fsSrc = "./assets/shaders/texturedQuadFrag.glsl";
 	fs = CompileShader(fs, fsSrc, GL_FRAGMENT_SHADER);
 
 	/** Create shader program and attach VS and FS */

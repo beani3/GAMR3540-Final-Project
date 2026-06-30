@@ -16,12 +16,15 @@ set (RENDERER_HEADER_FILES
 	"include/windows/window.hpp"
 	"include/core/input.hpp"
 	"include/renderer2D.hpp"
+	"include/glad/glad.h"
+	"include/KHR/khrplatform.h"
 )
 
 set (RENDERER_SOURCE_FILES
 	"src/rendering/renderer.cpp"
 	"src/windows/window.cpp"
 	"src/core/input.cpp"
+	"src/glad.c"
 )
 
 # Add library target (renderer) and include directory
@@ -52,10 +55,11 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
-FetchContent_Declare(glad
-  	GIT_REPOSITORY https://github.com/SimonCouplandDMU/DMUGlad.git
-  	GIT_TAG        gl4.6_core_ARB_bindless_texure
- )
+
+#FetchContent_Declare(glad
+#  	GIT_REPOSITORY https://github.com/SimonCouplandDMU/DMUGlad.git
+#  	GIT_TAG        gl4.6_core_ARB_bindless_texure
+#)
 
 FetchContent_Declare(tracy
 	GIT_REPOSITORY https://github.com/wolfpld/tracy.git 
@@ -87,7 +91,7 @@ FetchContent_Declare(nlohmann
   GIT_TAG v3.11.3
 )
 
-FetchContent_MakeAvailable(glm glfw glad tracy entt stb box2d nlohmann)
+FetchContent_MakeAvailable(glm glfw tracy entt stb box2d nlohmann)
 
 # Override Tracy's default settings
 message(STATUS "TRACY_ON_DEMAND: ON (On-demand profiling)")
@@ -141,12 +145,17 @@ add_library(stb_image_impl STATIC "${STB_IMAGE_DIR}/stbImage/stb_image.cpp")
 
 target_include_directories(stb_image_impl PUBLIC "${STB_IMAGE_DIR}")
 
+# Create the static library GLAD
+add_library(glad STATIC ${RENDERER_SOURCE_FILES} ${RENDERER_HEADER_FILES})
+target_include_directories(glad PUBLIC include)
+target_compile_features(glad PUBLIC cxx_std_20)
+
 # Use C++20 everywhere
 set_target_properties(${Prototype_NAME} PROPERTIES CXX_STANDARD 20)
 set_target_properties(${RENDERER_NAME} PROPERTIES CXX_STANDARD 20)
 set_target_properties(glm PROPERTIES CXX_STANDARD 20)
 set_target_properties(glfw PROPERTIES CXX_STANDARD 20)
-set_target_properties(glad PROPERTIES CXX_STANDARD 20)
+#set_target_properties(glad PROPERTIES CXX_STANDARD 20)
 set_target_properties(imgui_glfw PROPERTIES CXX_STANDARD 20)
 set_target_properties(stb_image_impl PROPERTIES CXX_STANDARD 20)
 set_target_properties(TracyClient PROPERTIES CXX_STANDARD 20)
@@ -157,7 +166,7 @@ set_target_properties(nlohmann_json PROPERTIES CXX_STANDARD 20)
 target_link_libraries(${RENDERER_NAME} PUBLIC OpenGL::GL)
 target_link_libraries(${RENDERER_NAME} PUBLIC glm)
 target_link_libraries(${RENDERER_NAME} PUBLIC glfw)
-target_link_libraries(${RENDERER_NAME} PUBLIC glad)
+#target_link_libraries(${RENDERER_NAME} PUBLIC glad)
 target_link_libraries(${RENDERER_NAME} PUBLIC imgui_glfw)
 target_link_libraries(${RENDERER_NAME} PUBLIC stb_image_impl)
 target_link_libraries(${RENDERER_NAME} PUBLIC TracyClient)
@@ -167,7 +176,7 @@ target_link_libraries(${RENDERER_NAME} PUBLIC nlohmann_json)
 
 set_target_properties(${RENDERER_NAME} PROPERTIES FOLDER "renderer2D")
 
-set_target_properties(glad PROPERTIES FOLDER "renderer2D/Deps")
+#set_target_properties(glad PROPERTIES FOLDER "renderer2D/Deps")
 
 set_target_properties(glfw PROPERTIES FOLDER "renderer2D/Deps/GLFW")
 set_target_properties(uninstall PROPERTIES FOLDER "renderer2D/Deps/GLFW")

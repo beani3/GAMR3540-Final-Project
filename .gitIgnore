@@ -4,5 +4,7 @@
 out/
 # Prevent default CMake command line build dir
 build/
+build/_deps
+cmake-build-debug/
 # Prevent imui.ini
 imgui.ini
