@@ -101,39 +101,6 @@ target_compile_definitions(TracyClient PUBLIC TRACY_ONLY_LOCALHOST)
 message(STATUS "TRACY_NO_BROADCAST: ON (Disable client discovery by broadcast to local network)")
 target_compile_definitions(TracyClient PUBLIC TRACY_ONLY_LOCALHOST)
 
-# IMGUI needs a bit more fiddling with...  
-
-set(IMGUI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../build/_deps/imgui-")
-set(IMGUI_SOURCE_DIR "${IMGUI_ROOT}src")
-FetchContent_Populate(imgui
-  URL https://github.com/ocornut/imgui/archive/refs/tags/v1.90.4-docking.zip
-  SOURCE_DIR "${IMGUI_ROOT}src"
-  SUBBUILD_DIR "${IMGUI_ROOT}subbuild"
-  BINARY_DIR "${IMGUI_ROOT}build"
-)
-
-add_library(imgui_glfw STATIC
-  ${IMGUI_SOURCE_DIR}/imgui.cpp
-  ${IMGUI_SOURCE_DIR}/imgui_draw.cpp
-  ${IMGUI_SOURCE_DIR}/imgui_demo.cpp
-  ${IMGUI_SOURCE_DIR}/imgui_tables.cpp
-  ${IMGUI_SOURCE_DIR}/imgui_widgets.cpp
-  ${IMGUI_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
-  ${IMGUI_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
-)
-
-set_target_properties(imgui_glfw PROPERTIES
-	ARCHIVE_OUTPUT_DIRECTORY "${IMGUI_ROOT}build"
-)
-
-target_link_libraries(imgui_glfw PRIVATE glfw OpenGL::GL)
-
-target_include_directories(imgui_glfw
-PUBLIC
-  ${IMGUI_SOURCE_DIR}
-  ${IMGUI_SOURCE_DIR}/backends
-)
-
 # Add and create STB image files specifically
 set(STB_IMAGE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../build/_deps/stb_image")
 file(DOWNLOAD https://raw.githubusercontent.com/nothings/stb/master/stb_image.h  "${STB_IMAGE_DIR}/stbImage/stb_image.h" STATUS _stat TLS_VERIFY ON LOG _log)
@@ -156,7 +123,6 @@ set_target_properties(${RENDERER_NAME} PROPERTIES CXX_STANDARD 20)
 set_target_properties(glm PROPERTIES CXX_STANDARD 20)
 set_target_properties(glfw PROPERTIES CXX_STANDARD 20)
 #set_target_properties(glad PROPERTIES CXX_STANDARD 20)
-set_target_properties(imgui_glfw PROPERTIES CXX_STANDARD 20)
 set_target_properties(stb_image_impl PROPERTIES CXX_STANDARD 20)
 set_target_properties(TracyClient PROPERTIES CXX_STANDARD 20)
 set_target_properties(EnTT PROPERTIES CXX_STANDARD 20)
@@ -167,7 +133,6 @@ target_link_libraries(${RENDERER_NAME} PUBLIC OpenGL::GL)
 target_link_libraries(${RENDERER_NAME} PUBLIC glm)
 target_link_libraries(${RENDERER_NAME} PUBLIC glfw)
 #target_link_libraries(${RENDERER_NAME} PUBLIC glad)
-target_link_libraries(${RENDERER_NAME} PUBLIC imgui_glfw)
 target_link_libraries(${RENDERER_NAME} PUBLIC stb_image_impl)
 target_link_libraries(${RENDERER_NAME} PUBLIC TracyClient)
 target_link_libraries(${RENDERER_NAME} PUBLIC EnTT)
@@ -181,8 +146,6 @@ set_target_properties(${RENDERER_NAME} PROPERTIES FOLDER "renderer2D")
 set_target_properties(glfw PROPERTIES FOLDER "renderer2D/Deps/GLFW")
 set_target_properties(uninstall PROPERTIES FOLDER "renderer2D/Deps/GLFW")
 set_target_properties(update_mappings PROPERTIES FOLDER "renderer2D/Deps/GLFW")
-
-set_target_properties(imgui_glfw PROPERTIES FOLDER "renderer2D/Deps")
 
 set_target_properties(glm PROPERTIES FOLDER "renderer2D/Deps")
 
